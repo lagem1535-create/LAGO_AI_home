@@ -325,7 +325,7 @@ const msgs=c.msgs.map(m=>m.role==="user"?userMsg(m):aMsg(m,code)).join("");
 const preview=code&&(S.preview||pvCur(c))?pvPanel(c):"";
 const ag=c.agent&&agentById(c.agent);
 const ttl=S.renameChat===c.id&&S.renameAt==="top"?`<form class="renamef top" data-rf="${c.id}"><input id="rnc" value="${esc(c.title)}" aria-label="새 대화 이름" maxlength="40"><button class="iconbtn" aria-label="저장">${ic("check",15)}</button></form>`:`<div class="ttlwrap"><button class="ttlbtn" data-cmenu="${c.id}" data-at="top" aria-label="대화 메뉴"><span class="tt">${ag?esc(ag.name)+" · ":""}${esc(c.title)}</span>${ic("down",14)}</button>${S.cmenu===c.id&&S.cmenuAt==="top"?chatMenu(c):""}</div>`;
-return shell(`${topbar(ttl+(S.delChat===c.id?delConfirm(c):""),(c.temp?'<span class="tag" style="background:#1C2440;color:#fff">임시</span>':"")+(code?`<button class="btn sm" data-act="preview">${ic("eye",14)} 미리보기</button>`:(c.temp||S.goccia?"":`<button class="pill" data-act="share" data-id="${c.id}">${ic("share",14)}<span class="pl">공유</span></button>`)))}${S.share?shareModal():""}${S.pubTool&&S.pubKind==="html"&&pubItem("html",S.pubTool)?pubModal(pubItem("html",S.pubTool),"html"):""}<div style="display:flex;flex:1;min-height:0"><div style="display:flex;flex-direction:column;flex:1;min-width:0"><div class="scroll" id="sc"><div class="wrap thread">${msgs}</div></div>${code&&S.term?`<div class="wrap" style="padding:0 20px;width:100%">${termPanel()}</div>`:""}<div class="bottom"><div class="wrap" style="padding:0">${composer(code?"이어서 요청하세요":"더 물어보세요")}<p class="disc" style="margin:8px 0 0">${discText(code)}</p></div></div></div>${preview}</div>`);}
+return shell(`${topbar(ttl+(S.delChat===c.id?delConfirm(c):""),(c.temp?'<span class="tag" style="background:#1C2440;color:#fff">임시</span>':"")+(code?`<button class="btn sm" data-act="preview">${ic("eye",14)} 미리보기</button>`:(c.temp||S.goccia?"":`<button class="pill" data-act="share" data-id="${c.id}">${ic("share",14)}<span class="pl">공유</span></button>`)))}${S.pubTool&&S.pubKind==="html"&&pubItem("html",S.pubTool)?pubModal(pubItem("html",S.pubTool),"html"):""}<div style="display:flex;flex:1;min-height:0"><div style="display:flex;flex-direction:column;flex:1;min-width:0"><div class="scroll" id="sc"><div class="wrap thread">${msgs}</div></div>${code&&S.term?`<div class="wrap" style="padding:0 20px;width:100%">${termPanel()}</div>`:""}<div class="bottom"><div class="wrap" style="padding:0">${composer(code?"이어서 요청하세요":"더 물어보세요")}<p class="disc" style="margin:8px 0 0">${discText(code)}</p></div></div></div>${preview}</div>`);}
 function shareModal(){const c=S.chats.find(x=>x.id===S.share);if(!c)return "";const on=!!c.shared&&!!c.shareId;const ems=Array.isArray(c.emails)?c.emails:[];const mode=!on?"off":ems.length?"emails":"link";
 const real=PATHMODE&&S.fb&&S.user&&S.user.uid;const link=on?location.origin+"/s/"+c.shareId:"";const busy=S.shareBusy;
 const AC={off:["lock","나만 보기","나만 볼 수 있어요"],link:["globe","링크가 있는 사람","링크를 아는 사람은 누구나 읽을 수 있어요"],emails:["users","초대받은 사람만","아래 이메일로 로그인한 사람만 읽을 수 있어요"]};
@@ -839,7 +839,7 @@ ${items.length?items.map(x=>`<div class="card" style="padding:12px 16px;display:
 <h2 style="margin:10px 0 0;font-size:calc(16px*var(--ui,1))">내 HTML <span class="muted" style="font-weight:400">${html.length}</span></h2>
 ${html.length?html.map(h=>`<div class="card" style="padding:12px 16px;display:grid;gap:8px"><div class="row" style="gap:10px;flex-wrap:wrap"><span class="svcico" style="background:#4A5FA8;width:32px;height:32px">${ic("code",16)}</span><div class="grow" style="min-width:120px"><b>${esc(h.title)}</b><div class="muted" style="font-size:calc(12.5px*var(--ui,1))">${Math.max(1,Math.round((h.code||"").length/1024))}KB</div></div>${h.pub?`<span class="tag" style="background:#E8F5EC;color:#1F8A4C">공유 중</span>`:""}</div>
 <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ${h.pub?"":"pri"}" data-act="toolPubOpen" data-k="html" data-id="${h.id}">${ic("share",14)} ${h.pub?"관리":"공유하기"}</button><button class="btn sm" data-act="htmlEdit" data-id="${h.id}">${ic("pen",14)} 고치기</button>${S.delHtml===h.id?`<span class="muted" style="font-size:calc(13px*var(--ui,1))">${h.pub?"공유도 함께 멈춰요. ":""}정말 뺄까요?</span><button class="btn sm danger" data-act="htmlDel" data-id="${h.id}">빼기</button><button class="btn sm" data-act="htmlDelNo">취소</button>`:`<button class="btn sm" data-act="htmlDel" data-id="${h.id}">${ic("trash",14)} 빼기</button>`}</div></div>`).join(""):`<div class="card" style="padding:18px"><p class="muted" style="margin:0">넣어 둔 HTML이 없어요. ‘추가 → HTML’로 코드를 붙여 넣거나 .html 파일을 올려 주세요. AI가 만든 HTML은 대화에서 바로 공유할 수도 있어요.</p></div>`}
-</div></div>${S.share?shareModal():""}${S.sharePick?pickList():""}${S.htmlDraft?htmlEditor(S.htmlDraft):""}${pm?pubModal(pm,S.pubKind):""}`);}
+</div></div>${S.sharePick?pickList():""}${S.htmlDraft?htmlEditor(S.htmlDraft):""}${pm?pubModal(pm,S.pubKind):""}`);}
 function htmlEditor(d){return `<div class="tempask" role="dialog" aria-label="HTML 편집" data-act="htmlClose"><div class="card sharecard" data-stop="1" style="width:min(720px,94vw);max-height:92vh;overflow:auto"><div class="row"><b style="font-size:calc(17px*var(--ui,1))">${d.id?"HTML 수정":"HTML 추가"}</b><span class="grow"></span><button class="iconbtn" data-act="htmlClose" aria-label="닫기">${ic("x",18)}</button></div>
 <label class="fld">제목<input id="hT" maxlength="40" value="${esc(d.title||"")}" placeholder="예: 우리 반 시간표" autocomplete="off"></label>
 <label class="fld">HTML 코드<textarea id="hC" rows="11" maxlength="200000" spellcheck="false" style="resize:vertical;font:calc(12.5px*var(--ui,1))/1.5 var(--mono)" placeholder="<!doctype html>…">${esc(d.code||"")}</textarea></label>
@@ -994,7 +994,7 @@ if(r==="code"||r==="code-folder"){S.term=false;S.area="talk";go("home",true);ret
 if(r==="code-chat"){S.term=false;S.area="talk";go("chat",true);return;}
 if(false)S.area="code";else if(["home","chat","projects","project","agents","agent","agent-new"].includes(r))S.area="talk";
 const v={dev:vDev,"dev-list":vDevList,"html-pub":vHtmlPub,shared:vShared,tools:vTools,"tool-new":vToolNew,"tool-my":vToolMy,"tool-pub":vToolPub,"share-view":vShareView,"tool-translate":vTool,"tool-spell":vTool,"tool-extract":vTool,"tool-summary":vTool,services:vServices,tasks:vTasks,usage:vUsage,admin:vAdmin,"admin-user":vAdminUser,agents:vAgents,"agent-new":vAgentNew,agent:vAgent,login:vLogin,join:vJoin,verify:vVerify,kid:vKid,home:vHome,chat:vChat,"code-chat":vChat,projects:vProjects,project:vProject,code:vCode,"code-folder":vFolder,plans:vPlans,prefs:vPrefs,apps:vApps,terms:vTerms,guardian:vGuardian}[r];
-let html=v();if(!html)return;const rk=location.pathname+location.hash,oldSc=document.querySelector(".main > .scroll"),keepTop=oldSc&&S.rk===rk?oldSc.scrollTop:0,qv=S.rk===rk&&$("#q")?$("#q").value:"";if(S.kidBlock)html+=kidBlockModal();S.rk=rk;const hs=[...document.querySelectorAll(".pnav,.tabs,.terms>nav")].map(e=>e.scrollLeft);$("#app").innerHTML=html;document.querySelectorAll(".pnav,.tabs,.terms>nav").forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i];const on=e.querySelector(".on,[aria-selected=true]");if(on&&e.scrollWidth>e.clientWidth){const l=on.getBoundingClientRect().left-e.getBoundingClientRect().left+e.scrollLeft,r=l+on.offsetWidth;if(l<e.scrollLeft+8)e.scrollLeft=Math.max(0,l-16);else if(r>e.scrollLeft+e.clientWidth-8)e.scrollLeft=r-e.clientWidth+16;}});if(V.on)vMount();fitPop();requestAnimationFrame(fitPop);if(keepTop){const ns=document.querySelector(".main > .scroll");if(ns&&!$("#sc"))ns.scrollTop=keepTop;}
+let html=v();if(!html)return;const rk=location.pathname+location.hash,oldSc=document.querySelector(".main > .scroll"),keepTop=oldSc&&S.rk===rk?oldSc.scrollTop:0,qv=S.rk===rk&&$("#q")?$("#q").value:"";if(S.kidBlock)html+=kidBlockModal();if(S.share&&S.user)html+=shareModal();S.rk=rk;const hs=[...document.querySelectorAll(".pnav,.tabs,.terms>nav")].map(e=>e.scrollLeft);$("#app").innerHTML=html;document.querySelectorAll(".pnav,.tabs,.terms>nav").forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i];const on=e.querySelector(".on,[aria-selected=true]");if(on&&e.scrollWidth>e.clientWidth){const l=on.getBoundingClientRect().left-e.getBoundingClientRect().left+e.scrollLeft,r=l+on.offsetWidth;if(l<e.scrollLeft+8)e.scrollLeft=Math.max(0,l-16);else if(r>e.scrollLeft+e.clientWidth-8)e.scrollLeft=r-e.clientWidth+16;}});if(V.on)vMount();fitPop();requestAnimationFrame(fitPop);if(keepTop){const ns=document.querySelector(".main > .scroll");if(ns&&!$("#sc"))ns.scrollTop=keepTop;}
 const sc=$("#sc");if(sc)sc.scrollTop=sc.scrollHeight;
 if($("#bc"))startBrand();
 const q=$("#q");if(q){if(qv){q.value=qv;q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";}q.addEventListener("input",()=>{q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";});q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&(S.set.sendkey==="ctrl"?(e.ctrlKey||e.metaKey):!e.shiftKey)){e.preventDefault();composerSend(q.value);}});}
@@ -1156,7 +1156,7 @@ case"newagent":S.draft={ic:"bot",c:"#1B3E9E",mode:"Torrente",web:0,starters:[]};
 case"editagent":{const a=agentById(S.curAgent);S.draft={...a};S.editAgent=a.id;go("agent-new");break;}
 case"ask-delagent":S.confirm="delagent";render();break;
 case"delagent":S.myAgents=S.myAgents.filter(a=>a.id!==S.curAgent);S.favs=S.favs.filter(f=>f!==S.curAgent);S.confirm=null;save();S.agentTab="mine";toast("MODE를 지웠어요");go("agents");break;
-case"share":S.share=d.id||S.cur;S.cmenu=null;render();break;
+case"share":S.share=d.id||S.cur;S.cmenu=null;S.drawer=false;render();break;
 case"shareClose":if(t.tagName!=="BUTTON"&&e.target!==t)break;S.share=null;render();break;
 case"cRename":S.renameChat=d.id;S.renameAt=S.cmenuAt;S.cmenu=null;render();setTimeout(()=>{const i=$("#rnc");if(i){i.focus();i.select();}},0);break;
 case"menuEdit":S.sideEdit=true;S.acct=false;render();break;
@@ -1165,7 +1165,7 @@ case"menuTog":{const k=d.k;if(k.startsWith("t:")){const id=k.slice(2);S.pinTools
 case"menuMove":{const ks=sideEntries().map(e=>e.k);const i=ks.indexOf(d.k),j=i+Number(d.d);if(i>=0&&j>=0&&j<ks.length){[ks[i],ks[j]]=[ks[j],ks[i]];S.sideOrder=ks;sideSave();}render();break;}
 case"menuReset":S.sideHide=[];S.sideOrder=[];S.pinTools=[];sideSave();save();render();toast("기본 메뉴로 돌렸어요");break;
 case"cPin":{const c=S.chats.find(x=>x.id===d.id);c.pin=!c.pin;S.cmenu=null;save();render();toast(c.pin?"고정했어요":"고정을 풀었어요");break;}
-case"cDel":S.delChat=d.id;S.cmenu=null;render();break;
+case"cDel":{S.delChat=d.id;S.cmenu=null;const r0=route();/* 지금 보고 있는 대화면 확인 창이 위쪽 줄에 떠요 → 휴대폰에서는 사이드바를 닫아야 보여요 */if(S.cur===d.id&&(r0==="chat"||r0==="code-chat"))S.drawer=false;render();break;}
 case"cDelNo":S.delChat=null;render();break;
 case"cDelYes":{S.chats=S.chats.filter(x=>x.id!==d.id);S.delChat=null;save();toast("대화를 지웠어요");if(S.cur===d.id){S.cur=null;go(S.area==="code"?"code":"home");}else render();break;}
 case"sideToggle":S.sideOff=!S.sideOff;store.set("lago_sideoff",S.sideOff);render();break;
@@ -1520,6 +1520,18 @@ if(exp){/* 펼친 상태에서: 세게 → 닫기, 살짝 → 원래 크기 */if
 if(dy>90){close();}else{el.style.transform="";done();}};
 document.addEventListener("touchend",end);document.addEventListener("touchcancel",end);
 document.addEventListener("click",e=>{if(e.target===document.body&&document.body.classList.contains("sheet-open")&&S.confirm){S.confirm=null;render();}},true);
+/* 회색 막이 떠 있으면(휴대폰 시트) 시트 밖은 아무것도 눌리지 않아요 → 밖을 누르면 시트만 닫혀요 */
+{const inSheet=t=>!!(t&&t.closest&&t.closest(SH+",.tempask,.agegate,.replybtn,.toast"));
+const shut=()=>{S.plus=false;S.menu=false;S.conn=false;S.acct=false;S.cmenu=null;S.confirm=null;S.delChat=null;render();};
+let blk=false;
+const down=e=>e.type==="touchstart"||e.type==="pointerdown"||e.type==="mousedown";
+const guard=(e)=>{
+ if(down(e)){if(e.type==="pointerdown"||e.type==="touchstart")blk=document.body.classList.contains("sheet-open")&&!inSheet(e.target);if(!blk)return;}
+ else if(!blk)return;
+ e.preventDefault();e.stopPropagation();if(e.stopImmediatePropagation)e.stopImmediatePropagation();
+ if(e.type==="touchend"||e.type==="click"){blk=false;shut();}};
+["pointerdown","mousedown","touchstart","touchend","click"].forEach(ev=>document.addEventListener(ev,guard,{capture:true,passive:false}));
+window.addEventListener("keydown",e=>{if(document.body.classList.contains("sheet-open")&&e.key==="Escape")shut();},true);}
 })();
 /* 위로 스크롤하면 윗줄이 부드럽게 조금 더 진해져요 */
 document.addEventListener("scroll",e=>{const t=e.target;if(!t||!t.classList||!t.classList.contains("scroll"))return;const m=t.closest(".main"),h=m&&m.querySelector(":scope>.top");if(h)h.classList.toggle("lift",t.scrollTop>6);},true);
