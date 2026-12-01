@@ -915,8 +915,14 @@ html[data-nomo] .vbar{animation:none}
 .send svg{transition:transform .2s ease}
 @media (hover:hover){.send:hover svg{transform:translateX(1.5px)}}
 .send:active svg{transform:translateX(3px)}
-.send.land svg{animation:icSlide .5s cubic-bezier(.45,0,.2,1) var(--sd,0ms) both}
-@keyframes icSlide{0%{transform:translateX(0);opacity:1}40%{transform:translateX(22px);opacity:0}41%{transform:translateX(-22px);opacity:0}100%{transform:translateX(0);opacity:1}}
+/* 보내기: 화살표가 오른쪽 위(대각선)로 슝 나가고, 새 화살표가 가운데에서 조용히 나타나요 */
+.send.land svg{animation:icSend .56s var(--sd,0ms) both}
+@keyframes icSend{
+0%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}
+16%{transform:rotate(45deg);opacity:1;animation-timing-function:cubic-bezier(.55,0,.8,.3)}
+44%{transform:translate(17px,-17px) rotate(45deg);opacity:0}
+45%{transform:scale(.6);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+100%{transform:none;opacity:1}}
 /* 입력칸 아래 버튼들 */
 #composer button svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){
@@ -927,6 +933,13 @@ html[data-nomo] .vbar{animation:none}
 #composer .modebtn:hover svg{transform:translateY(1.5px)}
 #composer .micb:hover svg{transform:scale(1.1)}
 }
+/* 위쪽 새 대화 · 공유 */
+[data-act=new] svg,[data-act=share] svg,[data-act=tempAsk] svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){
+.pill[data-act=new]:hover svg{animation:icWrite .6s ease-in-out}
+[data-act=share]:hover svg{transform:translateY(-2px)}
+}
+.pill:active svg,[data-act=share]:active svg{transform:scale(.86)}
 #composer [data-act=plus][aria-expanded=true] svg{transform:rotate(45deg)}
 #composer .modebtn[aria-expanded=true] svg{transform:rotate(180deg)}
 #composer button:not(.send):active svg{transform:scale(.86)}
