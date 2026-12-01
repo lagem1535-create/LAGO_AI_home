@@ -910,6 +910,44 @@ html[data-nomo] .vbar{animation:none}
 @keyframes icPlug{0%,100%{transform:none}45%{transform:translateY(-2.5px)}70%{transform:translateY(.5px)}}
 @keyframes icRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
 @keyframes icWrite{0%,100%{transform:none}30%{transform:translate(-1px,1px) rotate(-8deg)}60%{transform:translate(1px,-.5px) rotate(4deg)}}
+/* ==ICONMOTION== 버튼 아이콘 움직임: 마우스를 올리면 아이콘마다 한 번 살짝 (아이콘 이름 = svg.i-이름) */
+svg.ic,svg.ic .pa{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+svg.ic .pa{transform-box:fill-box;transform-origin:center}
+svg.i-refresh{transition-duration:.5s}
+@media (hover:hover){
+:is(button,a):hover>svg.i-x,:is(button,a):hover>span>svg.i-x{transform:rotate(90deg)}
+:is(button,a):hover svg.i-share .pa{transform:translateY(-2.5px)}
+:is(button,a):hover svg.i-download .pa{transform:translateY(2px)}
+:is(button,a):hover svg.i-trash .pa{transform:translate(-1px,-1.5px) rotate(-12deg)}
+:is(button,a):hover svg.i-copy .pa{transform:translate(-1.5px,-1.5px)}
+:is(button,a):hover svg.i-pen{animation:icWrite .6s ease-in-out}
+:is(button,a):hover svg.i-pin{transform:translateY(1.5px) rotate(14deg)}
+:is(button,a):hover svg.i-back,:is(button,a):hover svg.i-left{transform:translateX(-2px)}
+:is(button,a):hover svg.i-right,:is(button,a):hover svg.i-play{transform:translateX(2px)}
+:is(button,a):hover svg.i-logout{transform:translateX(2px)}
+:is(button,a):hover svg.i-refresh{transform:rotate(180deg)}
+:is(button,a):hover svg.i-check{transform:scale(1.15)}
+:is(button,a):hover svg.i-thumb{transform:rotate(-12deg) translateY(-1px)}
+:is(button,a):hover svg.i-eye,:is(button,a):hover svg.i-eyeoff{animation:icBlink .45s ease-in-out}
+:is(button,a):hover svg.i-spark{transform:rotate(20deg) scale(1.1)}
+:is(button,a):hover svg.i-book{transform:rotate(-8deg)}
+:is(button,a):hover svg.i-msg{transform:translateY(-1.5px)}
+:is(button,a):hover svg.i-sliders{animation:icSlide2 .5s ease-in-out}
+:is(button,a):hover svg.i-dots{transform:scale(1.15)}
+:is(button,a):hover svg.i-ext{transform:translate(1.5px,-1.5px)}
+:is(button,a):hover svg.i-folder{transform:translateY(-1.5px) rotate(-6deg)}
+:is(button,a):hover svg.i-plug{transform:translateY(-1.5px)}
+:is(button,a):hover svg.i-bell{animation:icRing .6s ease-in-out;transform-origin:50% 15%}
+:is(button,a):hover svg.i-plus{transform:rotate(90deg)}
+}
+:is(button,a):active svg.ic{transform:scale(.88)}
+#composer .send:active svg.ic{transform:none}
+@keyframes icBlink{0%,100%{transform:none}50%{transform:scaleY(.15)}}
+@keyframes icSlide2{0%,100%{transform:none}50%{transform:translateX(1.5px)}}
+@keyframes icWrite{0%,100%{transform:none}30%{transform:translate(-1px,1px) rotate(-8deg)}60%{transform:translate(1px,-.5px) rotate(4deg)}}
+@keyframes icRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+html[data-nomo] svg.ic,html[data-nomo] svg.ic .pa{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){svg.ic,svg.ic .pa{animation:none!important;transition:none!important}}
 /* 보내기: 움직임 없음 */
 /* 입력칸 아래 버튼들 */
 #composer button svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
@@ -925,7 +963,6 @@ html[data-nomo] .vbar{animation:none}
 [data-act=new] svg,[data-act=share] svg,[data-act=tempAsk] svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){
 .pill[data-act=new]:hover svg{animation:icWrite .6s ease-in-out}
-[data-act=share]:hover svg{transform:translateY(-2px)}
 }
 .pill:active svg,[data-act=share]:active svg{transform:scale(.86)}
 #composer [data-act=plus][aria-expanded=true] svg{transform:rotate(45deg)}
