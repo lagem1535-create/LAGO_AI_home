@@ -524,6 +524,8 @@ async function chat(req, env, url, ctx) {
       n: +x.n || 0, title: String(x.title || "").slice(0, 120), url: /^https?:\/\//.test(x.url || "") ? String(x.url).slice(0, 300) : "",
       db: String(x.db || "").slice(0, 20), date: String(x.date || "").slice(0, 10), publisher: String(x.publisher || "").slice(0, 40),
     }));
+    // 웹 검색: 사용자가 켜면 web:true (모델 서버가 바로 웹을 찾아요). 안 켜면 서버가 알아서(auto) 정해요.
+    const webPick = b.web === true ? { web: true } : {};
     if (b.stream && !lurl) {   // 찾는 중인 자료를 먼저 보내 주는 방식 (/ask_stream). 안 되면 아래 일반 방식으로 넘어가요.
       const acs = new AbortController();
       const ts = setTimeout(() => acs.abort(), 90000);
@@ -531,7 +533,7 @@ async function chat(req, env, url, ctx) {
         const rs = await fetch(env.MODEL_URL + "/ask_stream", {
           method: "POST", signal: acs.signal,
           headers: { "content-type": "application/json", "x-key": env.MODEL_KEY, "user-agent": UA },
-          body: JSON.stringify({ q, sq, hist_txt: histTxt, max_new_tokens: maxTok, version: verSel }),
+          body: JSON.stringify({ q, sq, hist_txt: histTxt, max_new_tokens: maxTok, version: verSel, ...webPick }),
         });
         if (rs.ok && rs.body) {
           const enc = new TextEncoder(), dec = new TextDecoder();
@@ -554,7 +556,7 @@ async function chat(req, env, url, ctx) {
                       if (!a) { send({ t: "error", error: "빈 답이 왔어요" }); fin = true; break; }
                       const rf = shapeRefs(m.refs);
                       const c2 = [...new Set([...a.matchAll(/\[(\d)\]/g)].map((x) => +x[1]))].filter((n) => n >= 1 && n <= rf.length);
-                      send({ t: "done", answer: a, task, sources: rf.map((x) => ({ ...x, cited: c2.includes(x.n) })), refs: rf.length, dbs: [...new Set(rf.map((x) => x.db))], viaDb: true });
+                      send({ t: "done", answer: a, task, sources: rf.map((x) => ({ ...x, cited: c2.includes(x.n) })), refs: rf.length, dbs: [...new Set(rf.map((x) => x.db))], viaDb: true, web: !!m.web });
                       fin = true;
                     }
                   }
@@ -577,7 +579,7 @@ async function chat(req, env, url, ctx) {
       const r0 = await fetch(env.MODEL_URL + "/ask", {
         method: "POST", signal: ac0.signal,
         headers: { "content-type": "application/json", "x-key": env.MODEL_KEY, "user-agent": UA },
-        body: JSON.stringify({ q, sq, hist_txt: histTxt, max_new_tokens: maxTok, version: verSel }),
+        body: JSON.stringify({ q, sq, hist_txt: histTxt, max_new_tokens: maxTok, version: verSel, ...webPick }),
       });
       if (r0.ok) {
         const d0 = await r0.json();
@@ -588,7 +590,7 @@ async function chat(req, env, url, ctx) {
             db: String(x.db || "").slice(0, 20), date: String(x.date || "").slice(0, 10), publisher: String(x.publisher || "").slice(0, 40),
           }));
           const cited0 = [...new Set([...ans0.matchAll(/\[(\d)\]/g)].map((m) => +m[1]))].filter((n) => n >= 1 && n <= rf.length);
-          return json({ answer: ans0, task, sources: rf.map((x) => ({ ...x, cited: cited0.includes(x.n) })), refs: rf.length, dbs: [...new Set(rf.map((x) => x.db))], viaDb: true });
+          return json({ answer: ans0, task, sources: rf.map((x) => ({ ...x, cited: cited0.includes(x.n) })), refs: rf.length, dbs: [...new Set(rf.map((x) => x.db))], viaDb: true, web: !!d0.web });
         }
       } else if (r0.status !== 404 && r0.status !== 503) {
         return json({ error: "모델이 응답하지 못했어요 (" + r0.status + ")", modelDown: true }, 502);

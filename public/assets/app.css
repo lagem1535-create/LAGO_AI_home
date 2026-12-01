@@ -876,6 +876,51 @@ body.sheet-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,v
 .vbar.busy .vwave{opacity:.3}.vbar.busy button{opacity:.4;pointer-events:none}
 .micb{flex:none;border-color:transparent;background:none}
 html[data-nomo] .vbar{animation:none}
+/* ==TIDY-1201== AI 답 위 LAGO 글씨 빼기 · 내 메시지 흰색 · 쉬는 앱 회색 · 웹 검색 버튼 */
+.am>.who{display:none}
+.um{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.appoff{opacity:.55;filter:grayscale(1);cursor:not-allowed;user-select:none}
+.appoff [inert]{pointer-events:none}
+.appoff .offtag{background:var(--mist);color:var(--mut)}
+.webtg{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--mut);font:inherit;font-size:calc(13px*var(--ui,1));cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}
+.webtg:hover{background:var(--mist);color:var(--ink)}
+.webtg.on{background:rgba(37,99,235,.09);border-color:rgba(37,99,235,.35);color:var(--blue)}
+.webtg svg{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.webtg.on svg{transform:rotate(180deg)}
+@media (max-width:420px){.webtg span{display:none}.webtg{width:34px;padding:0;justify-content:center}}
+
+/* ==MOTION-1201== 사이드바 아이콘이 마우스를 올리거나 누를 때 살짝 움직여요 (아이콘마다 다르게) */
+.nav svg,.railbtn svg,.newbtn svg,.updbtn svg,.mngbtn svg{transition:transform .25s cubic-bezier(.2,.8,.2,1);transform-origin:50% 50%}
+@media (hover:hover){
+.nav:hover svg,.railbtn:hover svg{transform:translateY(-1px)}
+[data-ic=clock]:hover svg{animation:icTick 2.4s steps(12,end) infinite}
+[data-ic=search]:hover svg{animation:icLook .6s ease-in-out}
+[data-ic=folder]:hover svg{transform:translateY(-1.5px) rotate(-6deg)}
+[data-ic=grid]:hover svg{transform:rotate(90deg)}
+[data-ic=plug]:hover svg{animation:icPlug .5s ease-in-out}
+[data-ic=bell]:hover svg{animation:icRing .6s ease-in-out;transform-origin:50% 15%}
+[data-ic=plus]:hover svg{transform:rotate(90deg)}
+[data-ic=pen]:hover svg{animation:icWrite .6s ease-in-out}
+[data-ic=panel]:hover svg{transform:translateX(1.5px)}
+}
+.nav:active svg,.railbtn:active svg,.newbtn:active svg,.updbtn:active svg,.mngbtn:active svg{transform:scale(.86)}
+[data-ic=clock]:active svg{animation:icTick .3s steps(1,end);animation-iteration-count:1}
+@keyframes icTick{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes icLook{0%,100%{transform:none}35%{transform:rotate(-12deg) translateX(-1px)}70%{transform:rotate(8deg) translateX(1px)}}
+@keyframes icPlug{0%,100%{transform:none}45%{transform:translateY(-2.5px)}70%{transform:translateY(.5px)}}
+@keyframes icRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
+@keyframes icWrite{0%,100%{transform:none}30%{transform:translate(-1px,1px) rotate(-8deg)}60%{transform:translate(1px,-.5px) rotate(4deg)}}
+/* 보내기: 누르면 화살표가 앞으로(위로) 날아갔다가 아래에서 다시 들어와요 */
+.send svg{transition:transform .2s ease}
+@media (hover:hover){.send:hover svg{transform:translateY(-1.5px)}}
+.send:active{transform:scale(.92)}
+.sendfly{position:fixed;z-index:90;display:grid;place-items:center;color:var(--blue);pointer-events:none}
+.sendfly svg{animation:icFly .42s cubic-bezier(.4,0,.6,1) forwards}
+.send.land svg{animation:icLand .32s .12s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes icFly{from{transform:none;opacity:.9}to{transform:translateY(-34px);opacity:0}}
+@keyframes icLand{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+html[data-nomo] .nav svg,html[data-nomo] .railbtn svg,html[data-nomo] .send svg,html[data-nomo] .webtg svg{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.nav svg,.railbtn svg,.send svg,.webtg svg,.newbtn svg,.updbtn svg{animation:none!important;transition:none!important}}
 /* ==REPLY== 답글: 고른 글 위에 뜨는 버튼 · 입력칸 위 인용 · 대화 속 인용 */
 .replybtn{position:fixed;z-index:120;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:calc(15px*var(--ui,1));font-weight:600;box-shadow:0 8px 28px rgba(15,23,42,.16);cursor:pointer;animation:rbIn .16s ease-out;-webkit-user-select:none;user-select:none}
 .replybtn:hover{background:var(--mist)}
