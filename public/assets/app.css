@@ -876,6 +876,19 @@ body.sheet-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,v
 .vbar.busy .vwave{opacity:.3}.vbar.busy button{opacity:.4;pointer-events:none}
 .micb{flex:none;border-color:transparent;background:none}
 html[data-nomo] .vbar{animation:none}
+/* ==PAGES== 페이지 일관성: 모든 페이지가 같은 폭 · 같은 제목 자리 · 같은 제목/설명 크기 (로그인 · 가입 화면은 그대로) */
+.wrap.page{max-width:1040px}
+.wrap.page.narrow>*{max-width:780px}
+.page h1{font-size:calc(26px*var(--ui,1))!important;line-height:1.25;margin:0 0 6px!important;color:var(--navy)}
+.page h1+p.muted,.page h1+span.muted{display:block;font-size:calc(13.5px*var(--ui,1))!important;line-height:1.6;margin:0!important}
+.page h1+.prefs{margin-top:18px}
+.split2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:560px){.split2{grid-template-columns:1fr}}
+.phead{margin-bottom:20px}
+.termsalone{min-height:100%;background:var(--bg)}
+.page .terms{max-width:none;margin:0;padding:4px 0 48px}
+.terms>nav{background:var(--bg)!important}
+.terms .draft{display:inline-block;margin-bottom:4px}
 /* ==TIDY-1201== AI 답 위 LAGO 글씨 빼기 · 내 메시지 흰색 · 쉬는 앱 회색 · 웹 검색 버튼 */
 .am>.who{display:none}
 .um{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -1206,6 +1219,7 @@ html[data-nomo] .agecard,html[data-nomo] .agegatebg{animation:none}
 :root[data-lago=dark] .chev{color:var(--mut,#A6B0BF)}
 :root[data-lago=dark] .shav{background:#3B62D6}
 :root[data-lago=dark] .shav.alt{background:#292F3D}
+:root[data-lago=dark] .page h1{color:#E7ECFF}
 :root[data-lago=dark] .uquote{border-left:3px solid #3B62D6}
 :root[data-lago=dark] .agecard{background:var(--card,#212121)}
 :root[data-lago=dark] .agecard .ageic.codeic{color:#7DE8A4}
