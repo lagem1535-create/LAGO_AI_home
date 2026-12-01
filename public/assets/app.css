@@ -910,16 +910,28 @@ html[data-nomo] .vbar{animation:none}
 @keyframes icPlug{0%,100%{transform:none}45%{transform:translateY(-2.5px)}70%{transform:translateY(.5px)}}
 @keyframes icRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
 @keyframes icWrite{0%,100%{transform:none}30%{transform:translate(-1px,1px) rotate(-8deg)}60%{transform:translate(1px,-.5px) rotate(4deg)}}
-/* 보내기: 누르면 화살표가 앞으로(위로) 날아갔다가 아래에서 다시 들어와요 */
+/* 보내기: 화살표가 버튼 안에서 오른쪽으로 깔끔하게 빠져나가고 왼쪽에서 다시 들어와요 */
+.send{overflow:hidden}
 .send svg{transition:transform .2s ease}
-@media (hover:hover){.send:hover svg{transform:translateY(-1.5px)}}
-.send:active{transform:scale(.92)}
-.sendfly{position:fixed;z-index:90;display:grid;place-items:center;color:var(--blue);pointer-events:none}
-.sendfly svg{animation:icFly .42s cubic-bezier(.4,0,.6,1) forwards}
-.send.land svg{animation:icLand .32s .12s cubic-bezier(.2,.8,.2,1) backwards}
-@keyframes icFly{from{transform:none;opacity:.9}to{transform:translateY(-34px);opacity:0}}
-@keyframes icLand{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
-html[data-nomo] .nav svg,html[data-nomo] .railbtn svg,html[data-nomo] .send svg,html[data-nomo] .webtg svg{animation:none!important;transition:none!important}
+@media (hover:hover){.send:hover svg{transform:translateX(1.5px)}}
+.send:active svg{transform:translateX(3px)}
+.send.land svg{animation:icSlide .5s cubic-bezier(.45,0,.2,1) var(--sd,0ms) both}
+@keyframes icSlide{0%{transform:translateX(0);opacity:1}40%{transform:translateX(22px);opacity:0}41%{transform:translateX(-22px);opacity:0}100%{transform:translateX(0);opacity:1}}
+/* 입력칸 아래 버튼들 */
+#composer button svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){
+#composer [data-act=plus]:hover svg{transform:rotate(90deg)}
+#composer .webtg:hover svg{transform:rotate(-25deg)}
+#composer .webtg.on:hover svg{transform:rotate(155deg)}
+#composer .connchip:hover svg{transform:translateY(-1.5px)}
+#composer .modebtn:hover svg{transform:translateY(1.5px)}
+#composer .micb:hover svg{transform:scale(1.1)}
+}
+#composer [data-act=plus][aria-expanded=true] svg{transform:rotate(45deg)}
+#composer .modebtn[aria-expanded=true] svg{transform:rotate(180deg)}
+#composer button:not(.send):active svg{transform:scale(.86)}
+#composer button{transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+html[data-nomo] #composer button svg,html[data-nomo] .nav svg,html[data-nomo] .railbtn svg,html[data-nomo] .send svg,html[data-nomo] .webtg svg{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.nav svg,.railbtn svg,.send svg,.webtg svg,.newbtn svg,.updbtn svg{animation:none!important;transition:none!important}}
 /* ==REPLY== 답글: 고른 글 위에 뜨는 버튼 · 입력칸 위 인용 · 대화 속 인용 */
 .replybtn{position:fixed;z-index:120;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:calc(15px*var(--ui,1));font-weight:600;box-shadow:0 8px 28px rgba(15,23,42,.16);cursor:pointer;animation:rbIn .16s ease-out;-webkit-user-select:none;user-select:none}
