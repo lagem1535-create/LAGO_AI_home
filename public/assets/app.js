@@ -803,12 +803,12 @@ send(disp,{tool:k,raw,opt,file,def,att,chip:k==="spell"?{ic:"layers",lab:"맞춤
 const c=curChat();if(c&&c.msgs.length<=2){c.title=lab+" · "+(file?file.name:raw.slice(0,16)||lab);}save();}
 function composerSend(text){text=(text||"").trim();const tid=S.selTool,at=S.att,q=$("#q");
 const rq=S.reply;if(rq&&!tid){S.reply=null;if(!text){toast("답글 내용을 적어 주세요");S.reply=rq;return;}}
-if(!tid&&!at){sendFly();if(q)q.value="";send(text,rq?{reply:rq}:undefined);return;}
+if(!tid&&!at){if(q)q.value="";send(text,rq?{reply:rq}:undefined);return;}
 if(tid){const d=toolDef(tid);if(!d){S.selTool=null;render();return;}if(!text&&!at){toast("글을 쓰거나 파일을 올려 주세요");return;}
  const k=tid.startsWith("u:")?"custom":tid;if((k==="translate"||k==="spell")&&!modelOn()){toast("모델 서버가 지금 꺼져 있어요");return;}
  const opt=S.selOpt||d.opts[0]||"";S.selTool=null;S.att=null;S.selOpt=null;if(q)q.value="";
  runTool(k,{raw:text,opt,file:at?at.file:null,def:k==="custom"?d.def:null,keep:true,thumb:at?at.thumb:""});return;}
-S.att=null;sendFly();if(q)q.value="";send(text||"이 파일 내용을 알려 줘",{reply:rq||undefined,ctxFile:at.file,att:{kind:at.kind,name:at.name,size:at.size,thumb:at.thumb}});}
+S.att=null;if(q)q.value="";send(text||"이 파일 내용을 알려 줘",{reply:rq||undefined,ctxFile:at.file,att:{kind:at.kind,name:at.name,size:at.size,thumb:at.thumb}});}
 async function pickedFile(f){if(!f)return;if(f.size>15*1024*1024){toast("파일이 너무 커요. 15MB 이하로 올려 주세요");return;}
 S.att={file:f,name:f.name,size:f.size,kind:/^image\//.test(f.type)?"image":"file",thumb:""};render();const th=await makeThumb(f);if(S.att&&S.att.file===f&&th){S.att.thumb=th;render();}}
 /* 내 TOOLS */
@@ -994,7 +994,7 @@ if(r==="code"||r==="code-folder"){S.term=false;S.area="talk";go("home",true);ret
 if(r==="code-chat"){S.term=false;S.area="talk";go("chat",true);return;}
 if(false)S.area="code";else if(["home","chat","projects","project","agents","agent","agent-new"].includes(r))S.area="talk";
 const v={dev:vDev,"dev-list":vDevList,"html-pub":vHtmlPub,shared:vShared,tools:vTools,"tool-new":vToolNew,"tool-my":vToolMy,"tool-pub":vToolPub,"share-view":vShareView,"tool-translate":vTool,"tool-spell":vTool,"tool-extract":vTool,"tool-summary":vTool,services:vServices,tasks:vTasks,usage:vUsage,admin:vAdmin,"admin-user":vAdminUser,agents:vAgents,"agent-new":vAgentNew,agent:vAgent,login:vLogin,join:vJoin,verify:vVerify,kid:vKid,home:vHome,chat:vChat,"code-chat":vChat,projects:vProjects,project:vProject,code:vCode,"code-folder":vFolder,plans:vPlans,prefs:vPrefs,apps:vApps,terms:vTerms,guardian:vGuardian}[r];
-let html=v();if(!html)return;const rk=location.pathname+location.hash,oldSc=document.querySelector(".main > .scroll"),keepTop=oldSc&&S.rk===rk?oldSc.scrollTop:0,qv=S.rk===rk&&$("#q")?$("#q").value:"";if(S.kidBlock)html+=kidBlockModal();S.rk=rk;const hs=[...document.querySelectorAll(".pnav,.tabs,.terms>nav")].map(e=>e.scrollLeft);$("#app").innerHTML=html;document.querySelectorAll(".pnav,.tabs,.terms>nav").forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i];const on=e.querySelector(".on,[aria-selected=true]");if(on&&e.scrollWidth>e.clientWidth){const l=on.getBoundingClientRect().left-e.getBoundingClientRect().left+e.scrollLeft,r=l+on.offsetWidth;if(l<e.scrollLeft+8)e.scrollLeft=Math.max(0,l-16);else if(r>e.scrollLeft+e.clientWidth-8)e.scrollLeft=r-e.clientWidth+16;}});if(V.on)vMount();sendLand();fitPop();requestAnimationFrame(fitPop);if(keepTop){const ns=document.querySelector(".main > .scroll");if(ns&&!$("#sc"))ns.scrollTop=keepTop;}
+let html=v();if(!html)return;const rk=location.pathname+location.hash,oldSc=document.querySelector(".main > .scroll"),keepTop=oldSc&&S.rk===rk?oldSc.scrollTop:0,qv=S.rk===rk&&$("#q")?$("#q").value:"";if(S.kidBlock)html+=kidBlockModal();S.rk=rk;const hs=[...document.querySelectorAll(".pnav,.tabs,.terms>nav")].map(e=>e.scrollLeft);$("#app").innerHTML=html;document.querySelectorAll(".pnav,.tabs,.terms>nav").forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i];const on=e.querySelector(".on,[aria-selected=true]");if(on&&e.scrollWidth>e.clientWidth){const l=on.getBoundingClientRect().left-e.getBoundingClientRect().left+e.scrollLeft,r=l+on.offsetWidth;if(l<e.scrollLeft+8)e.scrollLeft=Math.max(0,l-16);else if(r>e.scrollLeft+e.clientWidth-8)e.scrollLeft=r-e.clientWidth+16;}});if(V.on)vMount();fitPop();requestAnimationFrame(fitPop);if(keepTop){const ns=document.querySelector(".main > .scroll");if(ns&&!$("#sc"))ns.scrollTop=keepTop;}
 const sc=$("#sc");if(sc)sc.scrollTop=sc.scrollHeight;
 if($("#bc"))startBrand();
 const q=$("#q");if(q){if(qv){q.value=qv;q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";}q.addEventListener("input",()=>{q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";});q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&(S.set.sendkey==="ctrl"?(e.ctrlKey||e.metaKey):!e.shiftKey)){e.preventDefault();composerSend(q.value);}});}
@@ -1441,11 +1441,6 @@ async function loadUpd(){if(!/^https?:$/.test(location.protocol))return;try{cons
 function noticeClose(){S.noticeOpen=false;if(S.upd&&S.upd.notice)store.set("lago_notice",S.upd.notice.id);render();}
 /* 만 14세 미만: LAGO Goccia(어린이 계정)는 지금 쓸 수 없어요. 화면 가운데 창에서 확인을 눌러야 닫혀요 */
 function kidBlockModal(){return `<div class="agegate" role="alertdialog" aria-modal="true" aria-labelledby="agT" aria-describedby="agD"><div class="agegatebg"></div><div class="agecard"><span class="ageic">${ic("lock",22)}</span><b id="agT">지금은 가입할 수 없어요</b><p id="agD">만 14세 미만 어린이 계정(LAGO Goccia)은 아직 열리지 않았어요. 만 14세 이상만 가입할 수 있어요.</p><button type="button" class="btn pri" data-act="kidBlockOk" autofocus>확인</button></div></div>`;}
-/* 보내기 버튼: 화살표가 위로 날아가고, 새 버튼의 화살표는 아래에서 들어와요 */
-function sendFly(){if(document.documentElement.hasAttribute("data-nomo"))return;try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;}catch(e){}
-/* 화살표가 버튼 안에서 오른쪽으로 미끄러져 나가고, 새 화살표가 왼쪽에서 들어와요 (버튼 밖으로는 안 나가요) */
-S.sendT=performance.now();sendLand();}
-function sendLand(){if(!S.sendT)return;const dt=performance.now()-S.sendT;if(dt>=500){S.sendT=0;return;}const n=document.querySelector("#composer .send");if(n){n.style.setProperty("--sd",(-dt).toFixed(0)+"ms");n.classList.add("land");}}
 function noticeModal(){const u=S.upd||{},n=u.notice||{};const cur=DESK?("v"+(DESK.version||"")):(IN_APK?"Android 앱":"웹");const nw=updNewApp();
 const lines=String(n.body||"").split("\n").filter(Boolean).map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join("");
 return `<div class="tempask" role="dialog" aria-label="업데이트 · 공지"><div class="noticebg" data-act="noticeX"></div><div class="card noticecard"><div class="row" style="gap:8px"><span class="noticeic">${ic("bell",18)}</span><b style="font-size:calc(16px*var(--ui,1))" class="grow">${esc(n.title||"공지")}</b><button class="iconbtn" data-act="noticeX" aria-label="닫기">${ic("x",16)}</button></div>

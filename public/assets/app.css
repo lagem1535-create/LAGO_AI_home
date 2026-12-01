@@ -910,19 +910,7 @@ html[data-nomo] .vbar{animation:none}
 @keyframes icPlug{0%,100%{transform:none}45%{transform:translateY(-2.5px)}70%{transform:translateY(.5px)}}
 @keyframes icRing{0%,100%{transform:none}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-4deg)}}
 @keyframes icWrite{0%,100%{transform:none}30%{transform:translate(-1px,1px) rotate(-8deg)}60%{transform:translate(1px,-.5px) rotate(4deg)}}
-/* 보내기: 화살표가 버튼 안에서 오른쪽으로 깔끔하게 빠져나가고 왼쪽에서 다시 들어와요 */
-.send{overflow:hidden}
-.send svg{transition:transform .2s ease}
-@media (hover:hover){.send:hover svg{transform:translateX(1.5px)}}
-.send:active svg{transform:translateX(3px)}
-/* 보내기: 화살표가 오른쪽 위(대각선)로 슝 나가고, 새 화살표가 가운데에서 조용히 나타나요 */
-.send.land svg{animation:icSend .56s var(--sd,0ms) both}
-@keyframes icSend{
-0%{transform:none;opacity:1;animation-timing-function:cubic-bezier(.3,0,.2,1)}
-16%{transform:rotate(45deg);opacity:1;animation-timing-function:cubic-bezier(.55,0,.8,.3)}
-44%{transform:translate(17px,-17px) rotate(45deg);opacity:0}
-45%{transform:scale(.6);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
-100%{transform:none;opacity:1}}
+/* 보내기: 움직임 없음 */
 /* 입력칸 아래 버튼들 */
 #composer button svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
 @media (hover:hover){
