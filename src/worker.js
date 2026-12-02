@@ -3,8 +3,9 @@
 // 시크릿(대시보드 또는 `npx wrangler secret put 이름`으로 넣기):
 //   FIREBASE_CONFIG  — Firebase 웹 앱 설정 JSON 한 줄 (예: {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."})
 //   DATA_GO_KR_KEY   — 공공데이터포털(data.go.kr) 일반 인증키 (Decoding 키)
-//   RESEND_API_KEY   — (선택) 보호자 이메일 알림용 Resend API 키. 없으면 이메일은 안 보내요.
-//   MAIL_FROM        — (선택) 보내는 사람. 기본값 "LAGO <onboarding@resend.dev>" (이 주소는 Resend 가입 이메일에만 보낼 수 있어요)
+//   EMAIL (바인딩)   — 메일 보내기. Cloudflare Email Service (wrangler.jsonc의 send_email). MAIL_FROM과 같이 있어야 써요.
+//   RESEND_API_KEY   — (선택, 예전 방식) EMAIL이 없을 때만 Resend로 보내요.
+//   MAIL_FROM        — 보내는 사람. 예: "LAGO <noreply 주소>" — 주소의 도메인은 Cloudflare Email Service에 등록한 도메인)
 // 키는 브라우저로 내려보내지 않아요. 공공데이터 호출은 이 Worker가 대신 해요.
 
 import { okMcpUrl, mcpRisk, maskUrl, mcpTools, mcpCall, runWithMcp, userServers, serverTools } from "./mcp.js";
@@ -208,15 +209,32 @@ async function audCheck(req, env, d) {
   if (u.emailVerified && d.emails.includes(String(u.email || "").toLowerCase())) return null;
   return json({ error: "이 링크는 지정된 사람만 열 수 있어요", restricted: true }, 403);
 }
+// ---------- 메일 보내기 (한 곳에서) ----------
+// 1순위: Cloudflare Email Service (wrangler의 send_email 바인딩 EMAIL + MAIL_FROM = 내 도메인 주소)
+// 2순위: Resend (RESEND_API_KEY) — 예전 방식, 남겨 둠
+const mailOn = (env) => !!((env.EMAIL && env.MAIL_FROM) || env.RESEND_API_KEY);
+function mailFrom(env) {
+  const s = String(env.MAIL_FROM || "").trim();
+  const m = s.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  return m ? { email: m[2].trim(), name: m[1].replace(/^"|"$/g, "") || "LAGO" } : s;
+}
+async function sendMail(env, to, subject, text) {
+  if (env.EMAIL && env.MAIL_FROM) {
+    try { await env.EMAIL.send({ from: mailFrom(env), to, subject, text }); return true; }
+    catch (e) { console.error("메일 실패", e && e.code, e && e.message); if (!env.RESEND_API_KEY) return false; }
+  }
+  if (!env.RESEND_API_KEY) return false;
+  try {
+    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+      body: JSON.stringify({ from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>", to: [to], subject, text }) });
+    return r.ok;
+  } catch { return false; }
+}
 async function inviteMail(env, url, to, name, link, from) {
-  if (!env.RESEND_API_KEY || !to.length) return 0;
+  if (!mailOn(env) || !to.length) return 0;
   let n = 0;
   for (const t of to) {
-    try {
-      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-        body: JSON.stringify({ from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>", to: [t], subject: `[LAGO] ${cap(from, 20) || "누군가"}님이 '${cap(name, 40)}'을(를) 보냈어요`, text: `${cap(from, 20) || "누군가"}님이 LAGO에서 '${cap(name, 40)}'을(를) 보냈어요.\n\n${link}\n\n이 주소로 LAGO에 로그인하면 열 수 있어요. 모르는 사람이 보냈다면 이 메일은 무시해도 돼요.` }) });
-      if (r.ok) n++;
-    } catch {}
+    if (await sendMail(env, t, `[LAGO] ${cap(from, 20) || "누군가"}님이 '${cap(name, 40)}'을(를) 보냈어요`, `${cap(from, 20) || "누군가"}님이 LAGO에서 '${cap(name, 40)}'을(를) 보냈어요.\n\n${link}\n\n이 주소로 LAGO에 로그인하면 열 수 있어요. 모르는 사람이 보냈다면 이 메일은 무시해도 돼요.`)) n++;
   }
   return n;
 }
@@ -312,7 +330,7 @@ async function shareTools(req, env, url, ctx, p) {
     if (!id) id = rid();
     await env.ADMIN_KV.put("share:" + id, JSON.stringify(d));
     const sent = b.invite && d.emails.length ? await inviteMail(env, url, d.emails, d.title, url.origin + "/s/" + id, g.u.displayName || b.name) : 0;
-    return json({ ok: true, id, url: url.origin + "/s/" + id, sent, mail: !!env.RESEND_API_KEY });
+    return json({ ok: true, id, url: url.origin + "/s/" + id, sent, mail: mailOn(env) });
   }
   if (p === "/api/share/delete" || p === "/api/tools/unpublish") {
     const g = await pubGate(req, env, url, ctx); if (g.err) return g.err;
@@ -352,7 +370,7 @@ async function shareTools(req, env, url, ctx, p) {
     await env.ADMIN_KV.put("tool:" + id, JSON.stringify(d));
     const link = url.origin + "/t/" + id;
     const sent = b.invite && d.emails.length ? await inviteMail(env, url, d.emails, d.name, link, b.ownerName || g.u.displayName) : 0;
-    return json({ ok: true, id, url: link, sent, mail: !!env.RESEND_API_KEY });
+    return json({ ok: true, id, url: link, sent, mail: mailOn(env) });
   }
   if (p === "/api/html/publish") {
     const g = await pubGate(req, env, url, ctx); if (g.err) return g.err;
@@ -376,7 +394,7 @@ async function shareTools(req, env, url, ctx, p) {
     await env.ADMIN_KV.put("html:" + id, JSON.stringify(d));
     const link = url.origin + "/h/" + id;
     const sent = b.invite && d.emails.length ? await inviteMail(env, url, d.emails, title, link, b.ownerName || g.u.displayName) : 0;
-    return json({ ok: true, id, url: link, sent, mail: !!env.RESEND_API_KEY });
+    return json({ ok: true, id, url: link, sent, mail: mailOn(env) });
   }
   if (p === "/api/html/unpublish") {
     const g = await pubGate(req, env, url, ctx); if (g.err) return g.err;
@@ -729,7 +747,7 @@ async function holidays(env, year, month) {
 // 로그인한 본인 이메일(구글 계정 이메일)로만 보내요. 남에게 보내는 스팸 통로로 쓰이지 않게
 // Firebase ID 토큰을 확인하고, 토큰에 들어 있는 이메일에게만 보내요.
 async function notify(req, env, url, ctx) {
-  if (!env.RESEND_API_KEY) return json({ error: "RESEND_API_KEY 시크릿이 없어요" }, 503);
+  if (!mailOn(env)) return json({ error: "메일 보내기가 아직 준비되지 않았어요" }, 503);
   const origin = req.headers.get("origin");
   if (origin && origin !== url.origin) return json({ error: "허용되지 않은 요청이에요" }, 403);
   const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, "");
@@ -748,18 +766,10 @@ async function notify(req, env, url, ctx) {
   try { b = await req.json(); } catch {}
   const who = String(b.kid || "아이").slice(0, 20);
   const reason = String(b.reason || "").slice(0, 60);
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-    body: JSON.stringify({
-      from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>",
-      to: [u.email],
-      subject: `[LAGO] ${who}가 시간을 더 요청했어요`,
-      text: `${who}가 오늘 LAGO를 30분 더 쓰고 싶어 해요.${reason ? `\n이유: ${reason}` : ""}\n\nLAGO → 보호자 화면에서 허락하거나 거절할 수 있어요.\n${url.origin}/#guardian`,
-    }),
-  });
-  bump(env, ctx, r.ok ? "mailSent" : "mailFail");
-  return r.ok ? json({ ok: true }) : json({ error: "메일을 보내지 못했어요" }, 502);
+  const ok = await sendMail(env, u.email, `[LAGO] ${who}가 시간을 더 요청했어요`,
+    `${who}가 오늘 LAGO를 30분 더 쓰고 싶어 해요.${reason ? `\n이유: ${reason}` : ""}\n\nLAGO → 보호자 화면에서 허락하거나 거절할 수 있어요.\n${url.origin}/#guardian`);
+  bump(env, ctx, ok ? "mailSent" : "mailFail");
+  return ok ? json({ ok: true }) : json({ error: "메일을 보내지 못했어요" }, 502);
 }
 
 // ---------- 아이 가입: 보호자 동의 요청 메일 ----------
@@ -778,7 +788,7 @@ function limited(key, max, ms) {
 async function kidConsent(req, env, url, ctx) {
   // LAGO Goccia(만 14세 미만 계정)는 지금 열려 있지 않아요
   if (!env.GOCCIA_OPEN) return json({ error: "어린이 계정(LAGO Goccia)은 지금 이용할 수 없어요" }, 403);
-  if (!env.RESEND_API_KEY) return json({ error: "메일 보내기가 아직 준비되지 않았어요" }, 503);
+  if (!mailOn(env)) return json({ error: "메일 보내기가 아직 준비되지 않았어요" }, 503);
   const origin = req.headers.get("origin");
   if (origin && origin !== url.origin) return json({ error: "허용되지 않은 요청이에요" }, 403);
   let b = {};
@@ -788,14 +798,7 @@ async function kidConsent(req, env, url, ctx) {
   const ip = req.headers.get("cf-connecting-ip") || "?";
   if (limited("ip:" + ip, 5, 3600e3) || limited("to:" + email, 1, 3600e3))
     return json({ error: "방금 요청을 보냈어요. 1시간 뒤에 다시 보낼 수 있어요." }, 429);
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-    body: JSON.stringify({
-      from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>",
-      to: [email],
-      subject: "[LAGO] 자녀가 LAGO Goccia 가입에 보호자 동의를 요청했어요",
-      text: [
+  const ok = await sendMail(env, email, "[LAGO] 자녀가 LAGO Goccia 가입에 보호자 동의를 요청했어요", [
         "안녕하세요, LAGO예요.",
         "",
         "만 14세 미만 자녀가 LAGO Goccia(어린이 계정) 가입을 위해 보호자 동의를 요청했어요.",
@@ -808,11 +811,9 @@ async function kidConsent(req, env, url, ctx) {
         "직접 요청하신 적이 없다면 이 메일은 무시하셔도 돼요.",
         "",
         url.origin + "/#login",
-      ].join("\n"),
-    }),
-  });
-  bump(env, ctx, r.ok ? "mailSent" : "mailFail");
-  return r.ok ? json({ ok: true }) : json({ error: "메일을 보내지 못했어요. 이메일 주소를 확인해 주세요." }, 502);
+      ].join("\n"));
+  bump(env, ctx, ok ? "mailSent" : "mailFail");
+  return ok ? json({ ok: true }) : json({ error: "메일을 보내지 못했어요. 이메일 주소를 확인해 주세요." }, 502);
 }
 
 // ---------- Firebase 관리 (서비스 계정) ----------
@@ -1163,7 +1164,7 @@ async function answerText(env, q) {
 async function tasksSync(req, env, url) {
   const origin = req.headers.get("origin");
   if (origin && origin !== url.origin) return json({ error: "허용되지 않은 요청이에요" }, 403);
-  if (!saOf(env) || !env.RESEND_API_KEY) return json({ error: "서버에서 예약 작업을 아직 쓸 수 없어요" }, 503);
+  if (!saOf(env) || !mailOn(env)) return json({ error: "서버에서 예약 작업을 아직 쓸 수 없어요" }, 503);
   const u = await tokenUser(req, env);
   if (!u?.email) return json({ error: "로그인이 필요해요" }, 401);
   if (!u.emailVerified) return json({ error: "이메일 인증 뒤에 메일로 받을 수 있어요" }, 403);
@@ -1188,7 +1189,7 @@ async function tasksSync(req, env, url) {
 }
 async function runTasks(env, ctx) {
   const sa = saOf(env);
-  if (!sa || !env.RESEND_API_KEY) return 0;
+  if (!sa || !mailOn(env)) return 0;
   const now = Date.now();
   let sent = 0;
   const res = await gfetch(env, fsBase(sa) + ":runQuery", {
@@ -1209,11 +1210,7 @@ async function runTasks(env, ctx) {
         let ok = false;
         try {
           const text = await answerText(env, t.prompt);
-          const r = await fetch("https://api.resend.com/emails", {
-            method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-            body: JSON.stringify({ from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>", to: [doc.email], subject: `[LAGO] 예약 작업 · ${t.name}`, text: `${text}\n\n—\n예약 작업 “${t.name}”의 결과예요. 끄거나 바꾸려면 LAGO → 예약 작업에서 바꿔 주세요.` }),
-          });
-          ok = r.ok;
+          ok = await sendMail(env, doc.email, `[LAGO] 예약 작업 · ${t.name}`, `${text}\n\n—\n예약 작업 “${t.name}”의 결과예요. 끄거나 바꾸려면 LAGO → 예약 작업에서 바꿔 주세요.`);
         } catch {}
         sent++;
         bump(env, ctx, "taskRun");
@@ -1534,7 +1531,18 @@ async function adminApi(req, env, ctx, url, raw) {
     return json({ ok: true });
   }
   if (p === "/api/admin/test-mail") {
-    if (!env.RESEND_API_KEY) return json({ error: "RESEND_API_KEY가 아직 없어요" }, 400);
+    if (env.EMAIL && env.MAIL_FROM) {
+      try {
+        await env.EMAIL.send({ from: mailFrom(env), to: a.email, subject: "[LAGO] 테스트 메일", text: "관리자 페이지에서 보낸 테스트 메일이에요. 이 메일이 보이면 메일 보내기(Cloudflare Email Service)가 잘 되는 거예요." });
+        bump(env, ctx, "mailSent");
+        return json({ ok: true, via: "cloudflare" });
+      } catch (e) {
+        bump(env, ctx, "mailFail");
+        const hint = { E_SENDER_DOMAIN_NOT_AVAILABLE: "보내는 도메인이 Email Service에 등록되지 않았어요 (대시보드 → Email Service → 도메인 추가)", E_RECIPIENT_NOT_ALLOWED: "이 주소로는 아직 보낼 수 없어요 (무료 요금제는 인증한 주소로만 — Workers 유료 요금제 필요)", E_RATE_LIMIT_EXCEEDED: "보낼 수 있는 양을 넘었어요. 잠시 뒤에 다시 해 주세요" }[e && e.code];
+        return json({ error: "Cloudflare 메일: " + (hint || ((e && e.code ? e.code + " " : "") + String((e && e.message) || e).slice(0, 160))) }, 502);
+      }
+    }
+    if (!env.RESEND_API_KEY) return json({ error: "메일 설정이 아직 없어요 (EMAIL 바인딩 + MAIL_FROM)" }, 400);
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
@@ -1578,8 +1586,8 @@ export default {
         return json({
           firebase: readFirebase(env),
           publicData: !!env.DATA_GO_KR_KEY,
-          mail: !!env.RESEND_API_KEY,
-          tasks: !!(saOf(env) && env.RESEND_API_KEY),
+          mail: mailOn(env),
+          tasks: !!(saOf(env) && mailOn(env)),
           wiki: true,
           ...(env.ADMIN_KV ? await (async () => { const v = await getVers(env); return { fonte: v.def, fonteOn: v.on }; })() : {}),
           model: !!(env.LLAMA_API_KEY && await llamaUrl(env)) || !!(env.MODEL_URL && env.MODEL_KEY),
