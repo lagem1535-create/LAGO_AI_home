@@ -957,6 +957,7 @@ svg.ic .pf{opacity:0;transform-box:view-box}
 svg.ic .pl{stroke-dasharray:10;stroke-dashoffset:10;transition:stroke-dashoffset .35s ease}
 svg.ic .sb,svg.ic .sl,svg.ic .sr{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
 svg.ic .sb{transform-box:view-box;transform-origin:12px 7px}
+svg.ic .nb{transform-box:view-box;transform-origin:17px 13px}
 svg.i-sliders{--knob:var(--card)}
 svg.ic .pn{transform-box:fill-box;transform-origin:0% 100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 @media (hover:hover){
@@ -974,7 +975,30 @@ svg.ic .pn{transform-box:fill-box;transform-origin:0% 100%;transition:transform 
 :is(button,a):hover svg.i-crown{animation:icCrown .6s cubic-bezier(.3,1.3,.5,1)}
 :is(button,a):hover svg.i-file .pl{stroke-dashoffset:0}
 :is(button,a):hover svg.i-file .pl2{transition-delay:.18s}
-:is(button,a):hover svg.i-news{animation:icUnroll .6s cubic-bezier(.2,.8,.2,1)}
+:is(button,a):hover svg.i-news .nb{animation:icRollB .7s cubic-bezier(.4,0,.2,1)}
+:is(button,a):hover svg.i-news .nf{animation:icRollF .7s cubic-bezier(.4,0,.2,1)}
+/* 아직 없던 아이콘들 */
+:is(button,a):hover svg.i-reply{transform:translateX(-2px)}
+:is(button,a):hover svg.i-mic,:is(button,a):hover svg.i-brain{animation:icPulse .5s ease-in-out}
+:is(button,a):hover svg.i-layers,:is(button,a):hover svg.i-upc{transform:translateY(-1.5px)}
+:is(button,a):hover svg.i-code{animation:icShake .4s ease-in-out}
+:is(button,a):hover svg.i-term{transform:translateX(1.5px)}
+:is(button,a):hover svg.i-clip{transform:rotate(-15deg)}
+:is(button,a):hover svg.i-globe{transform:rotate(-25deg)}
+:is(button,a):hover svg.i-down{transform:translateY(1.5px)}
+:is(button,a):not(.send):hover svg.i-up{transform:translateY(-1.5px)}
+:is(button,a):hover svg.i-drop{animation:icDrop .55s ease-in-out}
+:is(button,a):hover svg.i-waves{animation:icWave .6s ease-in-out}
+:is(button,a):hover svg.i-bolt{animation:icFlash .45s ease-in-out}
+:is(button,a):hover svg.i-menu{transform:scaleX(.82)}
+:is(button,a):hover svg.i-mail{transform:translateY(-1.5px) rotate(-6deg)}
+:is(button,a):hover svg.i-lock{animation:icShake .4s ease-in-out}
+:is(button,a):hover svg.i-link{transform:rotate(-20deg)}
+:is(button,a):hover svg.i-compass{transform:rotate(90deg)}
+:is(button,a):hover svg.i-bot{animation:icHop1 .45s ease-out}
+:is(button,a):hover svg.i-swap{transform:rotate(180deg)}
+:is(button,a):hover svg.i-info{transform:scale(1.12)}
+:is(button,a):hover svg.i-star{transform:rotate(72deg) scale(1.12)}
 :is(button,a):hover svg.i-gauge .pn{animation:icNeedle .7s cubic-bezier(.3,1.3,.5,1)}
 :is(button,a):hover svg.i-shield{animation:icPulse .5s ease-in-out}
 :is(button,a):hover svg.i-sun{transform:rotate(45deg)}
@@ -984,7 +1008,12 @@ svg.ic .pn{transform-box:fill-box;transform-origin:0% 100%;transition:transform 
 @keyframes icFile{0%{opacity:0;transform:translateY(-8px)}15%{opacity:1;transform:translateY(-8px)}100%{opacity:1;transform:translateY(1px)}}
 @keyframes icHop{0%,100%{transform:none}20%{transform:translateY(-4px)}40%{transform:none}58%{transform:translateY(-2.5px)}76%{transform:none}}
 @keyframes icNeedle{0%{transform:rotate(-80deg)}100%{transform:none}}
-@keyframes icUnroll{0%{clip-path:inset(0 0 78% 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes icRollB{0%,100%{transform:none}50%{transform:scaleX(.1)}}
+@keyframes icRollF{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+@keyframes icShake{0%,100%{transform:none}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes icDrop{0%,100%{transform:none}40%{transform:translateY(2px) scaleY(.9)}70%{transform:translateY(-1px)}}
+@keyframes icWave{0%,100%{transform:none}33%{transform:translateX(-1.5px)}66%{transform:translateX(1.5px)}}
+@keyframes icFlash{0%,100%{transform:none;opacity:1}50%{transform:scale(1.15);opacity:.55}}
 @keyframes icDraw{0%{stroke-dasharray:10;stroke-dashoffset:10}100%{stroke-dasharray:10;stroke-dashoffset:0}}
 @keyframes icK1{0%,100%{transform:none}50%{transform:translateX(-6px)}}
 @keyframes icK2{0%,100%{transform:none}50%{transform:translateX(7px)}}
