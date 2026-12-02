@@ -210,25 +210,28 @@ async function audCheck(req, env, d) {
   return json({ error: "이 링크는 지정된 사람만 열 수 있어요", restricted: true }, 403);
 }
 // ---------- 메일 보내기 (한 곳에서) ----------
-// 1순위: Cloudflare Email Service (wrangler의 send_email 바인딩 EMAIL + MAIL_FROM = 내 도메인 주소)
-// 2순위: Resend (RESEND_API_KEY) — 예전 방식, 남겨 둠
+// 1순위: Resend (RESEND_API_KEY, 무료) — MAIL_FROM은 Resend에서 인증한 내 도메인 주소
+// 2순위: Cloudflare Email Service (send_email 바인딩 EMAIL + MAIL_FROM, Workers 유료 요금제여야 아무에게나 보냄)
 const mailOn = (env) => !!((env.EMAIL && env.MAIL_FROM) || env.RESEND_API_KEY);
 function mailFrom(env) {
   const s = String(env.MAIL_FROM || "").trim();
   const m = s.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   return m ? { email: m[2].trim(), name: m[1].replace(/^"|"$/g, "") || "LAGO" } : s;
 }
+// Resend 키가 있으면 Resend(무료: 하루 100통 · 한 달 3,000통, 내 도메인 인증 필요), 없으면 Cloudflare Email Service
 async function sendMail(env, to, subject, text) {
+  if (env.RESEND_API_KEY) {
+    try {
+      const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
+        body: JSON.stringify({ from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>", to: [to], subject, text }) });
+      return r.ok;
+    } catch { return false; }
+  }
   if (env.EMAIL && env.MAIL_FROM) {
     try { await env.EMAIL.send({ from: mailFrom(env), to, subject, text }); return true; }
-    catch (e) { console.error("메일 실패", e && e.code, e && e.message); if (!env.RESEND_API_KEY) return false; }
+    catch (e) { console.error("메일 실패", e && e.code, e && e.message); return false; }
   }
-  if (!env.RESEND_API_KEY) return false;
-  try {
-    const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: "Bearer " + env.RESEND_API_KEY, "content-type": "application/json" },
-      body: JSON.stringify({ from: env.MAIL_FROM || "LAGO <onboarding@resend.dev>", to: [to], subject, text }) });
-    return r.ok;
-  } catch { return false; }
+  return false;
 }
 async function inviteMail(env, url, to, name, link, from) {
   if (!mailOn(env) || !to.length) return 0;
@@ -1531,7 +1534,7 @@ async function adminApi(req, env, ctx, url, raw) {
     return json({ ok: true });
   }
   if (p === "/api/admin/test-mail") {
-    if (env.EMAIL && env.MAIL_FROM) {
+    if (!env.RESEND_API_KEY && env.EMAIL && env.MAIL_FROM) {
       try {
         await env.EMAIL.send({ from: mailFrom(env), to: a.email, subject: "[LAGO] 테스트 메일", text: "관리자 페이지에서 보낸 테스트 메일이에요. 이 메일이 보이면 메일 보내기(Cloudflare Email Service)가 잘 되는 거예요." });
         bump(env, ctx, "mailSent");
