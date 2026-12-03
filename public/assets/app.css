@@ -909,7 +909,6 @@ html[data-nomo] .vbar{animation:none}
 [data-ic=clock]:hover svg{animation:icTick 2.4s steps(12,end) infinite}
 [data-ic=search]:hover svg{animation:icLook .6s ease-in-out}
 [data-ic=folder]:hover svg{transform:translateY(-1.5px) rotate(-6deg)}
-[data-ic=grid]:hover svg{transform:rotate(90deg)}
 [data-ic=plug]:hover svg{animation:icPlug .5s ease-in-out}
 [data-ic=bell]:hover svg{animation:icRing .6s ease-in-out;transform-origin:50% 15%}
 [data-ic=plus]:hover svg{transform:rotate(90deg)}
@@ -977,6 +976,12 @@ svg.ic .pn{transform-box:fill-box;transform-origin:0% 100%;transition:transform 
 :is(button,a):hover svg.i-file .pl2{transition-delay:.18s}
 :is(button,a):hover svg.i-news .nb{animation:icRollB .7s cubic-bezier(.4,0,.2,1)}
 :is(button,a):hover svg.i-news .nf{animation:icRollF .7s cubic-bezier(.4,0,.2,1)}
+/* TOOLS / MODES: 네모 4개가 시계 방향으로 한 칸씩 (→ ↓ ← ↑), 가운데에서 서로 안 부딪히게 작아졌다 커짐 */
+svg.i-grid rect{transform-box:fill-box;transform-origin:center}
+:is(button,a):hover svg.i-grid .g1{animation:icG1 .5s cubic-bezier(.5,0,.25,1)}
+:is(button,a):hover svg.i-grid .g2{animation:icG2 .5s cubic-bezier(.5,0,.25,1)}
+:is(button,a):hover svg.i-grid .g4{animation:icG4 .5s cubic-bezier(.5,0,.25,1)}
+:is(button,a):hover svg.i-grid .g3{animation:icG3 .5s cubic-bezier(.5,0,.25,1)}
 /* 아직 없던 아이콘들 */
 :is(button,a):hover svg.i-reply{transform:translateX(-2px)}
 :is(button,a):hover svg.i-mic,:is(button,a):hover svg.i-brain{animation:icPulse .5s ease-in-out}
@@ -1010,6 +1015,10 @@ svg.ic .pn{transform-box:fill-box;transform-origin:0% 100%;transition:transform 
 @keyframes icNeedle{0%{transform:rotate(-80deg)}100%{transform:none}}
 @keyframes icRollB{0%,100%{transform:none}50%{transform:scaleX(.1)}}
 @keyframes icRollF{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+@keyframes icG1{0%{transform:none}50%{transform:translateX(5.5px) scale(.68)}100%{transform:translateX(11px)}}
+@keyframes icG2{0%{transform:none}50%{transform:translateY(5.5px) scale(.68)}100%{transform:translateY(11px)}}
+@keyframes icG4{0%{transform:none}50%{transform:translateX(-5.5px) scale(.68)}100%{transform:translateX(-11px)}}
+@keyframes icG3{0%{transform:none}50%{transform:translateY(-5.5px) scale(.68)}100%{transform:translateY(-11px)}}
 @keyframes icShake{0%,100%{transform:none}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes icDrop{0%,100%{transform:none}40%{transform:translateY(2px) scaleY(.9)}70%{transform:translateY(-1px)}}
 @keyframes icWave{0%,100%{transform:none}33%{transform:translateX(-1.5px)}66%{transform:translateX(1.5px)}}
