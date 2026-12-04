@@ -992,7 +992,7 @@ document.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closes
 document.addEventListener("pointerup",()=>setTimeout(ptrEnd,0),true);
 document.addEventListener("pointercancel",ptrEnd,true);
 function render(){if(ptrDown){ptrPend=true;return;}ptrPend=false;const r=route();
-if(S.off&&!S.user&&["login","join","verify","kid"].includes(r)){$("#app").innerHTML=vOffline();return;}
+if(S.off&&(S.offForce||(!S.user&&["login","join","verify","kid"].includes(r)))){$("#app").innerHTML=vOffline();return;}
 if(S.booting&&!S.user){$("#app").innerHTML=`<div class="splash" role="status" aria-label="불러오는 중">${WM(30)}</div>`;return;}
 if(S.banned&&S.user){$("#app").innerHTML=vBanned();return;}
 if(r==="kid"){S.kidBlock=true;go("join",true);return;}
