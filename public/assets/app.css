@@ -1091,30 +1091,21 @@ html[data-nomo] .agecard,html[data-nomo] .agegatebg{animation:none}
 .offl{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;background:var(--bg);text-align:center}
 .offsvg{width:min(300px,78vw);height:auto;overflow:visible}
 .offsvg path{fill:none;stroke:var(--sky);stroke-width:8;stroke-linecap:round}
-.offsvg ellipse{fill:none;stroke:var(--sky);stroke-width:1.6;opacity:0;vector-effect:non-scaling-stroke}
 .offsvg .ost{fill:var(--blue)}
-.offsvg .odp{fill:var(--sky);opacity:0}
-.offsvg ellipse,.offsvg path,.offsvg .ost{transform-box:view-box;transform-origin:100px 108px}
+.offsvg path,.offsvg .ost{transform-box:view-box;transform-origin:100px 108px}
 .offt{margin:0;font-size:calc(16px*var(--ui,1));font-weight:600;color:var(--ink2)}
 @media (prefers-reduced-motion:no-preference){
 html:not([data-nomo]) .offsvg .ost{animation:offStone 4.2s linear infinite}
 html:not([data-nomo]) .offsvg .oa1{animation:offA1 4.2s ease-out infinite}
 html:not([data-nomo]) .offsvg .oa2{animation:offA2 4.2s ease-out infinite}
 html:not([data-nomo]) .offsvg .oa3{animation:offA3 4.2s ease-out infinite}
-html:not([data-nomo]) .offsvg .ow1{animation:offW 4.2s cubic-bezier(.25,.5,.5,1) infinite}
-html:not([data-nomo]) .offsvg .ow2{animation:offW 4.2s cubic-bezier(.25,.5,.5,1) .4s infinite}
-html:not([data-nomo]) .offsvg .odp{animation:offDx 4.2s linear var(--dl) infinite,offDy 4.2s linear var(--dl) infinite}
 }
 /* 돌: 점점 빨라지며 떨어져 점(물에 닿은 자리)이 돼요 */
 @keyframes offStone{0%{transform:translateY(-150px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,1,.7)}13%{transform:translateY(0) scale(1);animation-timing-function:ease-out}16%{transform:scale(1.35,.7)}21%{transform:scale(1)}86%{opacity:1}96%,100%{transform:scale(1);opacity:0}}
 /* 와이파이 호: 점에서 안쪽부터 차례로 퍼져 나가 잠시 머물렀다 사라져요 */
-@keyframes offA1{0%,14%{opacity:0;transform:scale(.4)}24%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
-@keyframes offA2{0%,20%{opacity:0;transform:scale(.5)}31%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
-@keyframes offA3{0%,26%{opacity:0;transform:scale(.55)}38%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
-/* 수면 물결: 얇은 타원이 퍼져요 */
-@keyframes offW{0%,13%{transform:scale(.06,.06);opacity:0}16%{opacity:.7}60%,100%{transform:scale(1,1);opacity:0}}
-@keyframes offDx{0%,13%{translate:0 0}27%,100%{translate:var(--dx) 0}}
-@keyframes offDy{0%,13%{transform:translateY(0);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}14%{opacity:1}19%{transform:translateY(var(--dy));animation-timing-function:cubic-bezier(.5,0,.9,.5)}27%{transform:translateY(0);opacity:1}29%,100%{transform:translateY(2px);opacity:0}}
+@keyframes offA1{0%,14%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.12)}27%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes offA2{0%,19%{opacity:0;transform:scale(.3)}28%{opacity:1;transform:scale(1.1)}33%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes offA3{0%,24%{opacity:0;transform:scale(.3)}34%{opacity:1;transform:scale(1.09)}39%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
 /* ==DARK-GEN-START== */
 
 :root[data-lago=dark]{color-scheme:dark;--bg:#14161C;--card:#1D2028;--side:#181B21;--line:#2E3441;--ink:#E7EAF3;--ink2:#C5CBDA;--mut:#9CA5BA;--mut2:#8A93A9;--mut3:#7B849A;--blue:#8FAAF5;--sky:#7FA2FF;--mist:#212A45;--sel:#283766;--gbg:#14201A;--gt:#1B2E24;--gline:#27402F;--gside:#17241D;--kt:#16293B;--warnbg:#33231B;--g:#4CC585;--gd:#BDE8D0;--kd:#8CC6F2;--err:#F07468;--warn:#E08A62}
