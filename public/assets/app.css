@@ -1087,6 +1087,26 @@ html[data-nomo] .agecard,html[data-nomo] .agegatebg{animation:none}
 .agecard .ageic.codeic{background:rgba(22,163,74,.12);color:#16A34A}
 .agecard .btn.ghost{background:none;border-color:transparent;color:var(--mut);margin-top:-4px}
 .agecard .btn.ghost:hover{background:var(--mist);color:var(--ink)}
+/* ==OFFLINE== 인터넷 연결 없음 */
+.offl{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;background:var(--bg);text-align:center}
+.offsvg{width:min(220px,56vw);height:auto;overflow:visible}
+.offsvg path{fill:none;stroke:var(--sky);stroke-width:6;stroke-linecap:round}
+.offsvg .ost{fill:var(--blue)}
+.offsvg .owr{fill:none;stroke:var(--sky);stroke-width:1.6;opacity:0}
+.offt{margin:0;font-size:calc(16px*var(--ui,1));font-weight:600;color:var(--ink2)}
+.offsvg .ost,.offsvg path,.offsvg .owr{transform-box:view-box;transform-origin:80px 110px}
+.offsvg .ost{animation:offStone 3.8s cubic-bezier(.4,0,.6,1) infinite}
+.offsvg .oa1{animation:offA1 3.8s ease-out infinite}
+.offsvg .oa2{animation:offA2 3.8s ease-out infinite}
+.offsvg .oa3{animation:offA3 3.8s ease-out infinite}
+.offsvg .owr{animation:offW 3.8s ease-out infinite}
+@keyframes offStone{0%{transform:translateY(-120px);opacity:0}5%{opacity:1}17%{transform:translateY(0) scale(1);animation-timing-function:ease-out}20%{transform:scale(1.25,.8)}25%{transform:scale(1)}86%{opacity:1}96%,100%{transform:translateY(0);opacity:0}}
+@keyframes offA1{0%,17%{opacity:0;transform:scale(.45)}26%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1.04)}}
+@keyframes offA2{0%,24%{opacity:0;transform:scale(.55)}34%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1.04)}}
+@keyframes offA3{0%,31%{opacity:0;transform:scale(.62)}42%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1.04)}}
+@keyframes offW{0%,17%{opacity:0;transform:scale(.4)}22%{opacity:.7}60%,100%{opacity:0;transform:scale(5.2)}}
+@media (prefers-reduced-motion:reduce){.offsvg .ost,.offsvg path,.offsvg .owr{animation:none}}
+html[data-nomo] .offsvg .ost,html[data-nomo] .offsvg path,html[data-nomo] .offsvg .owr{animation:none!important}
 /* ==DARK-GEN-START== */
 
 :root[data-lago=dark]{color-scheme:dark;--bg:#14161C;--card:#1D2028;--side:#181B21;--line:#2E3441;--ink:#E7EAF3;--ink2:#C5CBDA;--mut:#9CA5BA;--mut2:#8A93A9;--mut3:#7B849A;--blue:#8FAAF5;--sky:#7FA2FF;--mist:#212A45;--sel:#283766;--gbg:#14201A;--gt:#1B2E24;--gline:#27402F;--gside:#17241D;--kt:#16293B;--warnbg:#33231B;--g:#4CC585;--gd:#BDE8D0;--kd:#8CC6F2;--err:#F07468;--warn:#E08A62}
