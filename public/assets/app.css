@@ -1087,28 +1087,32 @@ html[data-nomo] .agecard,html[data-nomo] .agegatebg{animation:none}
 .agecard .ageic.codeic{background:rgba(22,163,74,.12);color:#16A34A}
 .agecard .btn.ghost{background:none;border-color:transparent;color:var(--mut);margin-top:-4px}
 .agecard .btn.ghost:hover{background:var(--mist);color:var(--ink)}
-/* ==OFFLINE== 인터넷 연결 없음: 돌이 물에 떨어지고, 비스듬히 본 물결(와이파이 모양)이 퍼져요 */
+/* ==OFFLINE== 인터넷 연결 없음: 돌이 물에 떨어지면 와이파이 모양 물결(점+호 3개)이 퍼져요 */
 .offl{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:24px;background:var(--bg);text-align:center}
 .offsvg{width:min(300px,78vw);height:auto;overflow:visible}
-.offsvg path{fill:none;stroke:var(--sky);stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.offsvg .od{opacity:.4}
-.offsvg g[class^=or]{transform-box:view-box;transform-origin:100px 108px}
-.offsvg .or1{transform:scale(.36)}.offsvg .or2{transform:scale(.64)}.offsvg .or3{transform:scale(.92)}
+.offsvg path{fill:none;stroke:var(--sky);stroke-width:8;stroke-linecap:round}
+.offsvg ellipse{fill:none;stroke:var(--sky);stroke-width:1.6;opacity:0;vector-effect:non-scaling-stroke}
 .offsvg .ost{fill:var(--blue)}
 .offsvg .odp{fill:var(--sky);opacity:0}
+.offsvg ellipse,.offsvg path,.offsvg .ost{transform-box:view-box;transform-origin:100px 108px}
 .offt{margin:0;font-size:calc(16px*var(--ui,1));font-weight:600;color:var(--ink2)}
 @media (prefers-reduced-motion:no-preference){
-html:not([data-nomo]) .offsvg .ost{animation:offStone 4s linear infinite}
-html:not([data-nomo]) .offsvg .or1{animation:offR 4s cubic-bezier(.3,.45,.55,1) infinite}
-html:not([data-nomo]) .offsvg .or2{animation:offR 4s cubic-bezier(.3,.45,.55,1) .35s infinite}
-html:not([data-nomo]) .offsvg .or3{animation:offR 4s cubic-bezier(.3,.45,.55,1) .7s infinite}
-html:not([data-nomo]) .offsvg .odp{animation:offDx 4s linear var(--dl) infinite,offDy 4s linear var(--dl) infinite}
+html:not([data-nomo]) .offsvg .ost{animation:offStone 4.2s linear infinite}
+html:not([data-nomo]) .offsvg .oa1{animation:offA1 4.2s ease-out infinite}
+html:not([data-nomo]) .offsvg .oa2{animation:offA2 4.2s ease-out infinite}
+html:not([data-nomo]) .offsvg .oa3{animation:offA3 4.2s ease-out infinite}
+html:not([data-nomo]) .offsvg .ow1{animation:offW 4.2s cubic-bezier(.25,.5,.5,1) infinite}
+html:not([data-nomo]) .offsvg .ow2{animation:offW 4.2s cubic-bezier(.25,.5,.5,1) .4s infinite}
+html:not([data-nomo]) .offsvg .odp{animation:offDx 4.2s linear var(--dl) infinite,offDy 4.2s linear var(--dl) infinite}
 }
-/* 돌: 중력처럼 점점 빨라지며 떨어지고, 물에 들어가면 가려지며 가라앉아요 */
-@keyframes offStone{0%{transform:translateY(-150px);opacity:1;animation-timing-function:cubic-bezier(.5,0,1,.7)}13%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}26%{transform:translateY(26px);opacity:.5}30%,100%{transform:translateY(30px);opacity:0}}
-/* 물결: 작게 시작해 커지며 옅어져요 (위쪽 호가 와이파이처럼 보여요) */
-@keyframes offR{0%,12.5%{transform:scale(.04);opacity:0}15%{opacity:1}58%{opacity:.9}78%,100%{transform:scale(1);opacity:0}}
-/* 물방울: 튀어 올랐다가 떨어져요 */
+/* 돌: 점점 빨라지며 떨어져 점(물에 닿은 자리)이 돼요 */
+@keyframes offStone{0%{transform:translateY(-150px) scale(1);opacity:1;animation-timing-function:cubic-bezier(.5,0,1,.7)}13%{transform:translateY(0) scale(1);animation-timing-function:ease-out}16%{transform:scale(1.35,.7)}21%{transform:scale(1)}86%{opacity:1}96%,100%{transform:scale(1);opacity:0}}
+/* 와이파이 호: 점에서 안쪽부터 차례로 퍼져 나가 잠시 머물렀다 사라져요 */
+@keyframes offA1{0%,14%{opacity:0;transform:scale(.4)}24%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes offA2{0%,20%{opacity:0;transform:scale(.5)}31%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+@keyframes offA3{0%,26%{opacity:0;transform:scale(.55)}38%{opacity:1;transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+/* 수면 물결: 얇은 타원이 퍼져요 */
+@keyframes offW{0%,13%{transform:scale(.06,.06);opacity:0}16%{opacity:.7}60%,100%{transform:scale(1,1);opacity:0}}
 @keyframes offDx{0%,13%{translate:0 0}27%,100%{translate:var(--dx) 0}}
 @keyframes offDy{0%,13%{transform:translateY(0);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.4,1)}14%{opacity:1}19%{transform:translateY(var(--dy));animation-timing-function:cubic-bezier(.5,0,.9,.5)}27%{transform:translateY(0);opacity:1}29%,100%{transform:translateY(2px);opacity:0}}
 /* ==DARK-GEN-START== */
