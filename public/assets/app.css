@@ -1093,7 +1093,11 @@ html[data-nomo] .agecard,html[data-nomo] .agegatebg{animation:none}
 .offsvg path{fill:none;stroke:var(--sky);stroke-width:8;stroke-linecap:round}
 .offsvg .ost{fill:var(--blue)}
 .offsvg path,.offsvg .ost{transform-box:view-box;transform-origin:100px 108px}
-.offt{margin:0;font-size:calc(16px*var(--ui,1));font-weight:600;color:var(--ink2)}
+.offx{display:flex;flex-direction:column;gap:6px;align-items:center}
+.offt{margin:0;font-size:calc(22px*var(--ui,1));font-weight:700;color:var(--ink);line-height:1.35;word-break:keep-all}
+.offe{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:calc(13px*var(--ui,1));letter-spacing:.04em;color:var(--mut2)}
+/* 데스크톱: 와이파이는 왼쪽, 글은 오른쪽 */
+@media (min-width:900px){.offl{flex-direction:row;justify-content:center;gap:28px}.offsvg{width:260px;flex:none}.offx{align-items:flex-start;text-align:left}.offt{font-size:calc(28px*var(--ui,1))}.offe{font-size:calc(14px*var(--ui,1))}}
 @media (prefers-reduced-motion:no-preference){
 html:not([data-nomo]) .offsvg .ost{animation:offStone 4.2s linear infinite}
 html:not([data-nomo]) .offsvg .oa1{animation:offA1 4.2s ease-out infinite}
