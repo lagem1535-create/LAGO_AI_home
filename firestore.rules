@@ -1,6 +1,6 @@
 rules_version = '2';
 // LAGO Firestore 규칙 — Firebase 콘솔 → Firestore → 규칙 에 그대로 붙여 넣어요.
-// 로그인한 사람이 자기 자리(users/<내 uid>/data/main)만 읽고 쓸 수 있어요. 그 밖은 모두 막아요.
+// 로그인한 사람이 자기 자리(users/<내 uid>/data/main, users/<내 uid>/consults/*)만 읽고 쓸 수 있어요. 그 밖은 모두 막아요.
 // (관리자 기능 · 공유 등 서버(Worker)가 하는 일은 서비스 계정으로 해서 이 규칙과 상관없어요)
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -8,6 +8,28 @@ service cloud.firestore {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
                             && request.resource.data is map;
+    }
+    // 상담: 내 상담을 만들고, 내 말만 이어 붙일 수 있어요. 이미 있는 말(운영자 답변 포함)은 고칠 수 없고, 지울 수도 없어요.
+    // 운영자 답변은 서버(Worker)가 서비스 계정으로 써서 이 규칙과 상관없어요.
+    match /users/{uid}/consults/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.uid == uid
+                    && request.resource.data.status == 'open'
+                    && request.resource.data.subject is string && request.resource.data.subject.size() <= 120
+                    && request.resource.data.messages is list && request.resource.data.messages.size() == 1
+                    && request.resource.data.messages[0].from == 'user'
+                    && request.resource.data.messages[0].text is string
+                    && request.resource.data.messages[0].text.size() <= 4000;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['messages', 'status', 'updatedAt'])
+                    && request.resource.data.status == 'open'
+                    && request.resource.data.messages.size() == resource.data.messages.size() + 1
+                    && request.resource.data.messages.size() <= 100
+                    && request.resource.data.messages[0:resource.data.messages.size()] == resource.data.messages
+                    && request.resource.data.messages[request.resource.data.messages.size() - 1].from == 'user'
+                    && request.resource.data.messages[request.resource.data.messages.size() - 1].text.size() <= 2000;
+      allow delete: if false;
     }
     match /{document=**} {
       allow read, write: if false;

@@ -98,15 +98,15 @@ const me=()=>S.goccia?{name:"지우",plan:"Goccia",email:"kid"}:S.user;
 const allAgents=()=>[...S.myAgents,...OFFICIAL];
 const agentById=id=>allAgents().find(a=>a.id===id);
 /* ---------- router ---------- */
-const ROUTES=["dev","dev-list","html-pub","shared","tools","tool-new","tool-my","tool-pub","share-view","tool-translate","tool-spell","tool-extract","tool-summary","services","tasks","usage","agents","agent-new","agent","login","join","verify","kid","home","chat","projects","project","code","code-chat","code-folder","plans","prefs","terms","apps","guardian","admin","admin-user"];
-const PUBLIC=["html-pub","login","join","verify","kid","terms","share-view","tool-pub"];
+const ROUTES=["dev","dev-list","html-pub","shared","tools","tool-new","tool-my","tool-pub","share-view","tool-translate","tool-spell","tool-extract","tool-summary","services","tasks","usage","agents","agent-new","agent","login","join","verify","kid","home","chat","projects","project","code","code-chat","code-folder","plans","prefs","terms","apps","guardian","admin","admin-user","support","consult","model"];
+const PUBLIC=["html-pub","login","join","verify","kid","terms","share-view","tool-pub","support","model"];
 const PATHMODE=(()=>{const m=document.querySelector('meta[name="lago-router"]');return !!m&&m.content==="path"&&/^https?:$/.test(location.protocol)&&!!history.pushState;})();
 /* 주소: 서버에서는 /chat, /chat/<대화번호>, /admin/user 처럼 실제 경로를 써요. 미리보기(한 파일)에서는 #chat 처럼 #을 써요. */
 function urlFor(r){if(!PATHMODE)return"#"+r;if(r==="home")return"/";if((r==="chat"||r==="code-chat")&&S.cur)return"/"+r+"/"+encodeURIComponent(S.cur);if(r==="admin-user")return"/admin/user";if(r==="tool-my"&&S.curTool)return"/tool-my/"+encodeURIComponent(S.curTool);return"/"+r;}
 function route(){
-if(!PATHMODE){const h=location.hash.slice(1);return ROUTES.includes(h)?h:(h?"notfound":(S.user?"home":"login"));}
+if(!PATHMODE){const h=location.hash.slice(1);const hs=h.split("/").map(x=>{try{return decodeURIComponent(x);}catch(e){return x;}});if(hs[0]==="model"){S.mdId=(hs[1]||"").toLowerCase();S.mdVer=hs[2]||"";return"model";}return ROUTES.includes(h)?h:(h?"notfound":(S.user?"home":"login"));}
 const seg=location.pathname.replace(/\/+$/,"").split("/").slice(1).map(decodeURIComponent);
-let r=seg[0]||"home";if(r==="admin"&&seg[1]==="user")r="admin-user";if(r==="s"){S.svId=seg[1]||"";r="share-view";}else if(r==="t"){S.tpId=seg[1]||"";r="tool-pub";}else if(r==="h"){S.hpId=seg[1]||"";r="html-pub";}else if(r==="tool-my"&&seg[1])S.curTool=seg[1];
+let r=seg[0]||"home";if(r==="admin"&&seg[1]==="user")r="admin-user";if(r==="s"){S.svId=seg[1]||"";r="share-view";}else if(r==="t"){S.tpId=seg[1]||"";r="tool-pub";}else if(r==="h"){S.hpId=seg[1]||"";r="html-pub";}else if(r==="tool-my"&&seg[1])S.curTool=seg[1];else if(r==="model"){S.mdId=(seg[1]||"").toLowerCase();S.mdVer=seg[2]||"";}
 if(!ROUTES.includes(r))return"notfound";
 if((r==="chat"||r==="code-chat")&&seg[1])S.cur=seg[1];
 return r;}
@@ -139,6 +139,139 @@ function vErr(k){const nf=k==="notfound";
 const ic=nf?`<ellipse class="e4s" cx="102" cy="141" rx="34" ry="4.5"/><g class="e4p"><path d="M62 14h56l30 30v88a6 6 0 0 1-6 6H62a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z"/><path d="M118 14v24a6 6 0 0 0 6 6h24"/><text x="102" y="108" text-anchor="middle">?</text></g>`
 :`<g class="e3l"><path class="e3a" d="M78 68V54a22 22 0 0 1 44 0v14"/><rect class="e3b" x="64" y="66" width="72" height="62" rx="13"/><circle class="e3k" cx="100" cy="93" r="7"/><rect class="e3k" x="97" y="96" width="6" height="14" rx="3"/></g>`;
 return `<main class="errp" role="main"><svg class="errsvg" viewBox="0 0 200 150" aria-hidden="true">${ic}</svg><div class="errx"><p class="errc">${nf?"404":"403"}</p><h1 class="errt">${nf?"찾을 수 없는 페이지예요":"Permission denied"}</h1>${nf?`<p class="errd">주소가 잘못 입력됐거나, 옮겨졌거나, 없어진 페이지일 수 있어요.</p><p class="erre">ERR_PAGE_NOT_FOUND</p>`:""}<div class="erra"><button class="btn pri" data-go="home">${S.user?"홈으로":"로그인으로"}</button><button class="btn" data-act="errBack">이전으로</button></div></div></main>`;}
+/* ---------- 모델 소개 · 서포트 · 상담 ---------- */
+/* 새 모델(또는 새 버전)이 나오면 MODEL_REL 맨 위(같은 id 중 가장 앞)에 한 줄 덩어리를 추가하세요.
+   /model/<id>/new 는 그 id 의 가장 앞 항목, /model/<id>/<ver> 는 그 버전, /model 은 모델 목록이에요. */
+const MODEL_REL=[
+{id:"fonte",ver:"1.0",name:"Fonte",ko:"폰테",lab:"FACT",ic:"drop",c:"#2BA3B8",status:"베타 12월 20일 · 정식 12월 31일 예정",
+ tag:"찾아서, 출처와 함께 답해요",
+ intro:"Fonte는 이탈리아어로 ‘샘’이에요. 위키백과 · 뉴스 · 웹에서 먼저 찾고, 찾은 자료에 근거해서만 답해요. Google의 오픈 모델 Gemma 4를 바탕으로 LAGO에 맞게 학습했어요.",
+ can:["찾은 자료에 근거해서만 답하고, 답 옆에 [1] 같은 근거 번호를 붙여요","답 아래에 출처 링크를 보여 줘서 직접 확인할 수 있어요","자료에 없으면 지어내지 않고 ‘자료에 없다’고 말해요","공식 사이트 주소를 안내해요 (주소를 지어내지 않고 확인된 링크만 보여 줘요)","붙여넣은 글을 요약해요 (글에 없는 내용은 보태지 않아요)"],
+ ask:["훈민정음은 누가 만들었어?","오늘 주요 뉴스 정리해 줘","연차휴가 규정이 어떻게 돼?","국세청 공식 사이트 알려줘"],
+ know:["위키·뉴스에 없는 최신 정보는 웹 검색을 켰을 때 더 정확해요","자료에 없는 질문에는 답하지 못할 수 있어요","중요한 내용은 출처를 눌러 한 번 더 확인해 주세요"],
+ changes:["처음 소개하는 모델이에요","위키백과 · 뉴스 · 링크 · 법령 · 사전 등 여러 자료를 검색해서 답해요"]},
+{id:"torrente",ver:"1.0",name:"Torrente",ko:"토렌테",lab:"빠른 생각",ic:"waves",c:"#1B3E9E",status:"베타 12월 20일 · 정식 12월 31일 예정",
+ tag:"짧게 생각하고 빠르게 답해요",
+ intro:"Torrente는 이탈리아어로 ‘급류’예요. 짧게 생각해서 빠르게 답하는 THINK 모델이에요. 정답을 확인할 수 있는 문제로 풀이 방식을 학습했어요.",
+ can:["짧은 풀이를 거쳐 최종 답을 알려 줘요","일상 질문, 간단한 수학 · 논리 문제에 빠르게 답해요","조건이 부족하면 억지로 답하지 않고 부족하다고 말해요"],
+ ask:["12명이 3개 팀으로 나뉘면 한 팀에 몇 명이야?","이 두 문장 중 어느 쪽이 논리적으로 맞아?","한 시간에 60km로 가면 150km는 얼마나 걸려?"],
+ know:["아주 어려운 문제는 Mare가 더 잘 풀 수 있어요","사실 확인이 필요한 질문은 Fonte가 출처와 함께 답해요"],
+ changes:["처음 소개하는 모델이에요"]},
+{id:"mare",ver:"1.0",name:"Mare",ko:"마레",lab:"THINK",ic:"brain",c:"#4A5FA8",status:"공개 일정은 확정되면 알려 드려요",
+ tag:"깊게 생각하고 단계별로 풀어요",
+ intro:"Mare는 이탈리아어로 ‘바다’예요. 시간을 들여 깊게 생각하고 단계별로 풀어 가는 THINK 모델이에요.",
+ can:["복잡한 문제를 단계별로 나눠서 풀어요","긴 풀이 과정을 거쳐 최종 답을 알려 줘요","수학 · 논리 · 과학 계산처럼 천천히 따져 봐야 하는 문제에 알맞아요"],
+ ask:["이 문제를 단계별로 풀어 줘","두 방법 중 어느 쪽이 더 나은지 따져 줘","이 계산이 맞는지 하나씩 검토해 줘"],
+ know:["깊게 생각하는 만큼 답이 느릴 수 있어요","가벼운 질문은 Torrente가 더 빨라요"],
+ changes:["처음 소개하는 모델이에요"]}
+];
+function modelLatest(){const seen={},o=[];MODEL_REL.forEach(m=>{if(!seen[m.id]){seen[m.id]=1;o.push(m);}});return o;}
+function pageFrame(title,body){return S.user?shell(`${topbar("")}<div class="scroll"><div class="wrap page">${body}</div></div>`):`<div class="termsalone"><header class="top" style="border-bottom:1px solid var(--line);padding-right:max(20px,env(safe-area-inset-right,0px))">${WM(18)}<b style="margin-left:12px">${title}</b><span class="grow"></span><button class="btn sm" data-act="back">${ic("back",14)} 돌아가기</button></header><div class="wrap page">${body}</div></div>`;}
+function goPath(p){p=String(p).replace(/^\/+/,"");if(!PATHMODE){if(location.hash==="#"+p)render();else location.hash=p;return;}const u="/"+p;if(location.pathname===u){render();return;}history.pushState(null,"",u);onNav();}
+function modelCard(m){return `<button class="mcard" style="--mc:${m.c}" data-gp="model/${m.id}/new"><span class="mbadge sm">${ic(m.ic,20)}</span><span class="grow"><b>${m.name} <small>${m.ko}</small></b><em>${m.lab}</em><span class="muted">${m.tag}</span></span>${ic("right",16)}</button>`;}
+function vModel(){const id=S.mdId;
+if(!id)return pageFrame("모델",`<div class="phead"><div><h1>LAGO 모델</h1><p class="muted">모델마다 잘하는 일이 달라요. 마음에 드는 모델을 눌러 소개를 보세요.</p></div></div><div class="mcards">${modelLatest().map(modelCard).join("")}</div>`);
+const rels=MODEL_REL.filter(m=>m.id===id);if(!rels.length)return vErr("notfound");
+const v=S.mdVer;const isNew=!v||v==="new";const m=isNew?rels[0]:rels.find(x=>x.ver===v);if(!m)return vErr("notfound");
+const ul=a=>`<ul class="blist">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+const others=modelLatest().filter(x=>x.id!==m.id);
+return pageFrame(m.name,`<article class="mpage" style="--mc:${m.c}"><section class="mhero"><span class="mbadge">${ic(m.ic,30)}</span><div><div class="mnew">${isNew?`<span class="chip">NEW</span>`:`<span class="chip off">v${esc(m.ver)}</span>`}<span class="muted">${esc(m.status)}</span></div><h1>${m.name} <small>${m.ko} · ${m.lab}</small></h1><p class="mtag">${m.tag}</p></div></section>
+<p class="mlead">${m.intro}</p>
+<h2>할 수 있는 일</h2>${ul(m.can)}
+<h2>이런 걸 물어보세요</h2><div class="mask">${m.ask.map(x=>`<span class="mq">${esc(x)}</span>`).join("")}</div>
+<h2>알아 두세요</h2>${ul(m.know)}
+<h2>이번 소개에서 달라진 점</h2>${ul(m.changes)}
+<div class="mcta"><button class="btn pri" data-act="tryModel" data-m="${m.name}">${m.name}로 대화하기</button><button class="btn" data-gp="model">모든 모델 보기</button></div>
+${others.length?`<h2>다른 모델</h2><div class="mcards">${others.map(modelCard).join("")}</div>`:""}
+<p class="muted msub">사용법이 궁금하면 <button class="lnk" data-go="support">서포트</button>를 보세요.</p></article>`);}
+
+const SUP=[
+{id:"start",ic:"help",t:"시작하기",items:[
+{q:"LAGO가 뭐예요?",a:"LAGO는 묻고, 찾고, 생각하는 일을 도와주는 한국어 AI예요. 위키백과 · 뉴스 · 웹에서 찾은 자료에 근거해서 출처와 함께 답하는 것이 가장 큰 특징이에요.",kw:["lago","라고","무엇","뭐예요","소개"]},
+{q:"처음에는 어떻게 쓰나요?",a:"로그인한 뒤 홈의 입력창에 궁금한 것을 적고 보내면 돼요. 입력창에서 모델(Fonte · Torrente · Mare)을 고를 수 있어요. 나눈 대화는 목록에 쌓여서 언제든 다시 열 수 있어요.",kw:["시작","처음","사용법","어떻게 써","대화"]},
+{q:"말로 입력할 수 있나요?",a:"입력창의 마이크 버튼을 누르고 말하면 글자로 바뀌어요. 바뀐 글을 확인하고 고친 뒤에 보내면 돼요.",kw:["음성","마이크","말로","받아쓰기"]},
+{q:"앞의 말에 답장하려면요?",a:"대화에서 메시지를 꾹 누르면 파란색으로 강조되면서 ‘답장’이 나타나요. 답장을 누르면 입력창 위에 그 말이 붙고, 대화에도 함께 보여요.",kw:["답장","꾹","인용"]}]},
+{id:"model",ic:"drop",t:"모델",items:[
+{q:"Fonte(FACT)는 어떤 모델인가요?",a:"위키 · 뉴스 · 웹에서 찾은 자료에 근거해서만 답하는 모델이에요. 답에 근거 번호와 출처 링크가 붙고, 자료에 없으면 모른다고 말해요. 사실 확인과 최신 소식에 알맞아요.",kw:["fonte","폰테","fact","사실"],go:"model/fonte/new"},
+{q:"Torrente(빠른 생각)는요?",a:"짧게 생각하고 빠르게 답하는 모델이에요. 일상 질문이나 간단한 계산 · 논리 문제를 빨리 풀고 싶을 때 알맞아요.",kw:["torrente","토렌테","빠른"],go:"model/torrente/new"},
+{q:"Mare(THINK)는요?",a:"시간을 들여 깊게 생각하고 단계별로 풀어 가는 모델이에요. 복잡한 문제를 차근차근 따져야 할 때 알맞고, 그만큼 답이 느릴 수 있어요.",kw:["mare","마레","think","깊은","추론"],go:"model/mare/new"},
+{q:"어떤 모델을 고르면 좋을까요?",a:"사실이나 최신 정보를 확인하려면 Fonte, 빠른 답이 필요하면 Torrente, 어려운 문제를 깊게 풀려면 Mare를 고르세요. 모델별 소개는 모델 페이지에서 볼 수 있어요.",kw:["고르","선택","추천","차이","비교"],go:"model"}]},
+{id:"source",ic:"globe",t:"웹 검색과 출처",items:[
+{q:"출처는 어떻게 확인하나요?",a:"답 안의 [1] 같은 번호가 근거 번호예요. 답 아래의 출처에서 같은 번호의 링크를 열면 원문을 직접 볼 수 있어요. 중요한 내용은 꼭 한 번 확인해 주세요.",kw:["출처","근거","링크","번호"]},
+{q:"웹 검색은 언제 켜나요?",a:"Fonte에서 위키 · 뉴스에 없는 최신 정보가 필요할 때 입력창의 웹 버튼을 켜세요. 켜면 웹에서 페이지를 읽고, 읽은 곳을 출처로 보여 줘요.",kw:["웹","검색","최신","인터넷"]}]},
+{id:"tools",ic:"grid",t:"TOOLS · MODE · 프로젝트",items:[
+{q:"TOOLS는 뭐예요?",a:"대화 없이 바로 쓰는 도구 모음이에요. 문서 번역, 맞춤법 검사, 텍스트 추출, 문서 요약 같은 일을 한 화면에서 처리해요.",kw:["tools","도구","번역","맞춤법","요약","추출"]},
+{q:"MODE는 뭐예요?",a:"자주 하는 일을 미리 정해 둔 도우미예요. 뉴스 브리핑처럼 만들어진 MODE를 쓰거나, 내 지시를 넣어 직접 만들 수도 있어요.",kw:["mode","모드","에이전트","도우미"]},
+{q:"프로젝트는요?",a:"관련된 대화를 한곳에 모으고, 그 프로젝트에서만 적용할 지시를 정해 둘 수 있어요.",kw:["프로젝트","폴더"]},
+{q:"임시 대화는 뭐예요?",a:"기록 · 학습 · 사용자 지정에 남지 않는 대화예요. 창을 닫으면, 1시간 뒤, 24시간 뒤 중 정한 때에 지워져요. 남기고 싶으면 ‘일반 대화로 저장’을 누르세요.",kw:["임시","기록","지워","시크릿"]},
+{q:"대화를 공유할 수 있나요?",a:"대화를 링크로 공유할 수 있어요. 공유한 항목은 공유 화면에서 관리해요.",kw:["공유","링크로","보내기"]}]},
+{id:"plan",ic:"gauge",t:"요금제 · 사용량",items:[
+{q:"요금제는 어떤 게 있나요?",a:"Free, Pro, Max가 있어요. 플랜 화면에서 비교하고 바꿀 수 있고, 요금제에 따라 하루에 쓸 수 있는 양이 달라요.",kw:["요금","플랜","프로","맥스","pro","max","free","결제","가격"]},
+{q:"사용량은 어디서 보나요?",a:"계정 메뉴의 ‘사용량’에서 오늘 쓴 양과 남은 양을 볼 수 있어요.",kw:["사용량","한도","제한","남은","얼마나"]}]},
+{id:"account",ic:"shield",t:"계정 · 보안",items:[
+{q:"비밀번호 규칙은요?",a:"비밀번호는 6자 이상이어야 해요.",kw:["비밀번호","비번","패스워드","규칙","password"]},
+{q:"만 14세 미만도 가입할 수 있나요?",a:"만 14세 이상만 가입할 수 있어요. 만 14세 미만 어린이 계정(LAGO Goccia)은 보호자 동의와 안전 필터를 갖춰 나중에 열 예정이에요.",kw:["14세","어린이","goccia","고차","미성년","보호자"]},
+{q:"로그인이 안 돼요",a:"이메일과 비밀번호가 맞는지 먼저 확인해 주세요. 가입 직후라면 인증 메일의 링크를 눌러야 해요. 그래도 안 되면 상담으로 알려 주세요.",kw:["로그인","로그인이","안 돼","인증","메일","가입"]},
+{q:"내 대화가 학습에 쓰이나요?",a:"임시 대화는 학습에 쓰이지 않아요. 일반 대화를 학습에 쓸지는 설정에서 정할 수 있어요.",kw:["학습","개인정보","프라이버시","데이터"]}]},
+{id:"fix",ic:"info",t:"문제가 생겼을 때",items:[
+{q:"‘인터넷에 연결되지 않은 것 같습니다’가 떠요",a:"와이파이나 데이터 연결을 확인해 주세요. 오류 이름은 ERR_INTERNET_DISCONNECTED예요. 연결이 돌아오면 화면이 자동으로 이어져요.",kw:["인터넷","연결","와이파이","오프라인","err_internet"]},
+{q:"답이 너무 느려요",a:"Mare는 깊게 생각해서 시간이 걸릴 수 있어요. 빨리 답을 받고 싶다면 Torrente를 쓰세요. 한꺼번에 이용자가 많을 때도 늦어질 수 있어요.",kw:["느려","느린","오래","지연","로딩"]},
+{q:"답이 이상하거나 틀린 것 같아요",a:"사실 확인이 필요하면 Fonte로 물어 출처를 확인해 보세요. 계속 틀리는 경우에는 상담으로 어떤 질문이었는지 알려 주시면 큰 도움이 돼요.",kw:["틀려","이상","오답","잘못","환각"]},
+{q:"404 · 403 화면이 떠요",a:"404는 없는 주소로 들어왔다는 뜻이에요. 403(Permission denied)은 그 화면을 볼 권한이 없다는 뜻이에요. 홈으로 돌아가서 다시 들어가 보세요.",kw:["404","403","페이지","없는","권한","denied"]},
+{q:"앱은 어디서 받나요?",a:"계정 메뉴의 ‘앱 받기’에서 PC와 휴대폰 앱을 받을 수 있어요.",kw:["앱","설치","다운로드","받기","데스크톱"]}]}
+];
+const askNorm=s=>String(s||"").toLowerCase().replace(/[^0-9a-z가-힣]+/g,"");
+const askBg=s=>{const n=askNorm(s),o=new Set();for(let i=0;i<n.length-1;i++)o.add(n.slice(i,i+2));return o;};
+function askFind(q){const qn=askNorm(q);if(qn.length<2)return null;const qb=askBg(q);let best=null,bs=0;
+SUP.forEach(sec=>sec.items.forEach(it=>{let sc=0;(it.kw||[]).forEach(k=>{if(qn.includes(askNorm(k)))sc+=4;});const ib=askBg(it.q+" "+it.a);let ov=0;qb.forEach(g=>{if(ib.has(g))ov++;});sc+=ov/Math.max(qb.size,1)*6;if(sc>bs){bs=sc;best={it,sec};}}));return bs>=3.5?best:null;}
+function askBubble(who,html){return `<div class="ab ${who}">${html}</div>`;}
+function vSupport(){
+const nav=`<nav class="supnav" aria-label="서포트 목차">${SUP.map(s=>`<button type="button" data-scroll="sup-${s.id}">${ic(s.ic,14)} ${s.t}</button>`).join("")}<button type="button" data-scroll="sup-ask">${ic("msg",14)} Ask</button></nav>`;
+const secs=SUP.map(s=>`<section class="supsec" id="sup-${s.id}"><h2>${ic(s.ic,20)} ${s.t}</h2>${s.items.map(it=>`<div class="supitem"><h3>${it.q}</h3><p>${it.a}</p>${it.go?`<button class="btn sm" data-gp="${it.go}">${it.go==="model"?"모델 소개 보기":"소개 페이지 보기"}</button>`:""}</div>`).join("")}</section>`).join("");
+const ask=`<section class="supsec" id="sup-ask"><h2>${ic("msg",20)} Ask</h2><div class="card askbox"><div class="askh"><b>Ask</b><span class="muted">궁금한 점을 적으면 위 설명에서 찾아 알려 줘요</span></div><div id="askLog" class="asklog" aria-live="polite">${askBubble("a","안녕하세요! 궁금한 점을 적어 보세요.")}</div><div class="askchips">${["비밀번호 규칙이 뭐예요?","어떤 모델을 고르면 좋아요?","임시 대화가 뭐예요?"].map(x=>`<button type="button" class="mq" data-askq="${esc(x)}">${esc(x)}</button>`).join("")}</div><form class="askin" data-f="ask" autocomplete="off"><input id="askQ" maxlength="200" placeholder="예: 인터넷 연결 오류가 떠요" aria-label="궁금한 점"><button class="btn pri" type="submit">보내기</button></form></div></section>`;
+const cs=`<section class="supsec"><div class="card cscta"><div class="grow"><b>직접 상담이 필요하세요?</b><p class="muted">설명으로 해결되지 않으면 상담을 남겨 주세요. 내용은 내 계정에 저장되고, 답변은 상담 화면에 표시돼요.</p></div><button class="btn pri" data-go="consult">${ic("msg",16)} 상담하기</button></div></section>`;
+return pageFrame("서포트",`<div class="phead"><div><h1>서포트</h1><p class="muted">LAGO 사용법과 자주 묻는 질문이에요.</p></div></div><div class="sup">${nav}${secs}${ask}${cs}</div>`);}
+
+/* ---- 상담: 내 계정 아래 Firestore(users/<uid>/consults)에 저장해요. 로그인 정보가 없는 미리보기에서는 이 기기에만 저장해요 ---- */
+const CS_CATS=[["acct","계정 · 로그인"],["plan","요금제 · 사용량"],["model","모델 · 답변 품질"],["bug","오류 · 버그"],["etc","기타"]];
+const csCatName=k=>(CS_CATS.find(c=>c[0]===k)||["","기타"])[1];
+const csState=()=>S.cs||(S.cs={list:null,open:null,draft:{},err:"",busy:false,sub:null,uid:""});
+const csCol=()=>S.fb.db.collection("users/"+S.user.uid+"/consults");
+const csTs=v=>v&&v.toMillis?v.toMillis():(typeof v==="number"?v:Date.now());
+const csFmt=v=>{const d=new Date(csTs(v));return (d.getMonth()+1)+"월 "+d.getDate()+"일 "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+function csLoad(){const c=csState();if(!S.user)return;const key=S.user.uid||("l:"+S.user.email);
+if(c.uid!==key){if(c.sub){try{c.sub();}catch(e){}}c.sub=null;c.list=null;c.open=null;c.uid=key;}
+if(S.fb&&S.user.uid){if(c.sub)return;try{c.sub=csCol().orderBy("updatedAt","desc").limit(50).onSnapshot(sn=>{c.err="";c.list=sn.docs.map(d=>Object.assign({id:d.id},d.data()));paintCs();},er=>{c.err="상담 내역을 불러오지 못했어요 (Firestore 규칙을 확인해 주세요)";c.list=c.list||[];paintCs();});}catch(e){c.err="상담 내역을 불러오지 못했어요";c.list=[];}}
+else if(!c.list){c.list=store.get("lago_cs_"+S.user.email,[]);}}
+function csSaveLocal(){const c=csState();if(!(S.fb&&S.user.uid))store.set("lago_cs_"+S.user.email,c.list||[]);}
+function csCard(c){const s=csState(),open=s.open===c.id,ms=c.messages||[],last=ms[ms.length-1]||{};
+const st=c.status==="closed"?["종료","off"]:(last.from==="staff"?["답변 도착","new"]:["접수됨","wait"]);
+return `<article class="cscard${open?" on":""}"><button class="cshead" data-act="csOpen" data-id="${esc(c.id)}" aria-expanded="${open}"><span class="grow"><b>${esc(c.subject||"(제목 없음)")}</b><small>${esc(csCatName(c.cat))} · ${csFmt(last.at||c.createdAt)}</small></span><span class="cschip ${st[1]}">${st[0]}</span></button>${open?`<div class="csbody">${ms.map(m=>`<div class="csb ${m.from==="staff"?"a":"u"}"><span>${m.from==="staff"?"LAGO 상담":"나"}</span><p>${esc(m.text)}</p></div>`).join("")}${c.status==="closed"?"":`<form class="csr" data-f="csr" data-id="${esc(c.id)}" autocomplete="off"><input data-id="${esc(c.id)}" maxlength="2000" placeholder="추가로 남길 말" aria-label="추가 메시지" value="${esc(s.draft[c.id]||"")}"><button class="btn pri sm" type="submit">보내기</button></form>`}</div>`:""}</article>`;}
+function csListHtml(){const c=csState();if(c.list===null)return `<p class="muted">불러오는 중…</p>`;
+return (c.err?`<p class="cserr">${esc(c.err)}</p>`:"")+(c.list.length?c.list.map(csCard).join(""):`<p class="muted">아직 남긴 상담이 없어요.</p>`);}
+function paintCs(){if(route()!=="consult")return;const el=document.getElementById("csList");if(el)el.innerHTML=csListHtml();}
+function vConsult(){csLoad();
+return pageFrame("상담",`<div class="phead"><div><h1>상담</h1><p class="muted">궁금한 점이나 문제를 남겨 주세요. 저장된 상담은 나와 LAGO 운영자만 볼 수 있고, 답변은 이 화면에 표시돼요.</p></div></div>
+<section class="card csnew"><h2>새 상담</h2><form class="csf" data-f="cs" autocomplete="off"><label>분류<select id="csCat">${CS_CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("")}</select></label><label>제목<input id="csSub" maxlength="80" placeholder="한 줄로 알려 주세요"></label><label>내용<textarea id="csMsg" rows="5" maxlength="4000" placeholder="어떤 일이 있었는지 자세히 적어 주세요. 비밀번호 · 카드번호 같은 개인정보는 적지 마세요."></textarea></label>${S.fb&&S.user&&S.user.uid?"":`<p class="muted csnote">이 미리보기에서는 상담이 이 기기에만 저장돼요 (예시).</p>`}<button class="btn pri" type="submit">상담 요청 보내기</button></form></section>
+<h2 class="cshd">내 상담</h2><div id="csList">${csListHtml()}</div>`);}
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.matches&&t.matches(".csr input")){csState().draft[t.dataset.id]=t.value;}});
+document.addEventListener("submit",async e=>{const f=e.target,k=f&&f.dataset&&f.dataset.f;if(!k)return;e.preventDefault();
+if(k==="ask"){const i=document.getElementById("askQ"),q=(i.value||"").trim();if(!q)return;askSay(q);i.value="";return;}
+const c=csState();
+if(k==="cs"){const cat=document.getElementById("csCat").value,sub=document.getElementById("csSub").value.trim(),text=document.getElementById("csMsg").value.trim();
+if(sub.length<2||text.length<5){toast("제목과 내용을 조금 더 적어 주세요");return;}if(c.busy)return;c.busy=true;const b=f.querySelector("button[type=submit]");if(b)b.disabled=true;
+const msg={from:"user",text,at:Date.now()};try{let id;
+if(S.fb&&S.user.uid){const ts=firebase.firestore.FieldValue.serverTimestamp();const r=await csCol().add({uid:S.user.uid,email:S.user.email||"",name:S.user.name||"",cat,subject:sub,status:"open",messages:[msg],lang:S.lang||"ko",createdAt:ts,updatedAt:ts});id=r.id;}
+else{id="l"+Date.now();csLoad();c.list.unshift({id,cat,subject:sub,status:"open",messages:[msg],createdAt:msg.at,updatedAt:msg.at});csSaveLocal();}
+c.open=id;f.reset();toast("상담 요청을 보냈어요");paintCs();}catch(er){toast("보내지 못했어요. 잠시 뒤 다시 시도해 주세요");}
+c.busy=false;if(b)b.disabled=false;return;}
+if(k==="csr"){const id=f.dataset.id,i=f.querySelector("input"),text=(i.value||"").trim();if(!text||c.busy)return;c.busy=true;const msg={from:"user",text,at:Date.now()};
+try{if(S.fb&&S.user.uid){await csCol().doc(id).update({messages:firebase.firestore.FieldValue.arrayUnion(msg),status:"open",updatedAt:firebase.firestore.FieldValue.serverTimestamp()});}
+else{const it=(c.list||[]).find(x=>x.id===id);if(it){it.messages.push(msg);it.status="open";it.updatedAt=msg.at;csSaveLocal();}}
+c.draft[id]="";paintCs();}catch(er){toast("보내지 못했어요. 잠시 뒤 다시 시도해 주세요");}c.busy=false;return;}});
+function askSay(q){const log=document.getElementById("askLog");if(!log)return;log.insertAdjacentHTML("beforeend",askBubble("u",esc(q)));const r=askFind(q);
+const html=r?`${esc(r.it.a)}<div class="abm"><button type="button" class="lnk" data-scroll="sup-${r.sec.id}">‘${esc(r.sec.t)}’ 에서 자세히 보기</button>${r.it.go?`<button type="button" class="lnk" data-gp="${r.it.go}">소개 페이지</button>`:""}</div>`:`위 설명에서 찾지 못했어요. 상담으로 남겨 주시면 확인해 드릴게요.<div class="abm"><button type="button" class="lnk" data-go="consult">상담하기</button></div>`;
+log.insertAdjacentHTML("beforeend",askBubble("a",html));log.scrollTop=log.scrollHeight;}
 function vLogin(){return `<main class="auth">${brandPanel()}<section class="formside"><form class="form" id="loginForm" novalidate>
 <h2>LAGO에 오신 걸 환영해요</h2><p class="muted" style="margin:0 0 6px">로그인하고 대화를 이어가세요</p>
 <button type="button" class="btn" data-act="google">${googleG()} Google로 계속하기</button>
@@ -281,9 +414,9 @@ function themeLang(){const th=S.theme||"light",lg=S.lang||"ko";const sg=(act,cur
 return `<div class="acctrow two">${sg("setTheme",th,[["system",ic("monitor",14),"시스템"],["light",ic("sun",14),"라이트"],["dark",ic("moon",14),"다크"]])}${sg("setLang",lg,[["ko","한","한국어"],["en","EN","English"]])}</div>`;}
 function acctMenu(){const kid=S.goccia;const plan=S.user.plan||"Free";const it=(k,t,attr,right="")=>`<button class="opt" ${attr}>${ic(k,17)}<span class="grow">${t}</span>${right}</button>`;
 return `<div class="acctwrap" data-act="acct"></div><div class="acct" role="menu" aria-label="계정 메뉴"><div class="acchead">${esc(kid?"지우 · LAGO Goccia":S.user.email)}</div>
-${kid?it("swap",esc(S.user.name)+" 계정으로 돌아가기",'data-act="asMe"')+it("file","이용약관",'data-go="terms"'):
+${kid?it("swap",esc(S.user.name)+" 계정으로 돌아가기",'data-act="asMe"')+it("help","서포트",'data-go="support"')+it("file","이용약관",'data-go="terms"'):
 it("sliders","설정",'data-go="prefs"','<span class="kb">Ctrl+,</span>')+it("share","공유",'data-go="shared"')+it("check","LAGO DEV",'data-go="dev"')+it("gauge","사용량",'data-go="usage"','<span class="kb">'+usagePct()+'%</span>')+(isAdmin()?it("shield","관리자",'data-go="admin"'):"")+(S.guardian?it("shield","보호자 화면",'data-go="guardian"',pendingReq()?'<span class="maxtag" style="background:#FDE8E4;color:#C0392B;border-color:transparent">요청 '+pendingReq()+'</span>':""):"")+"<hr>"+themeLang()+"<hr>"+
-(plan==="Max"?it("crown","플랜 관리",'data-go="plans"','<span class="maxtag">MAX</span>'):it("upc","플랜 업그레이드",'data-go="plans"'))+it("download","앱 받기",'data-go="apps"')+it("file","이용약관",'data-go="terms"')}
+(plan==="Max"?it("crown","플랜 관리",'data-go="plans"','<span class="maxtag">MAX</span>'):it("upc","플랜 업그레이드",'data-go="plans"'))+it("download","앱 받기",'data-go="apps"')+it("help","서포트",'data-go="support"')+it("msg","상담",'data-go="consult"')+it("file","이용약관",'data-go="terms"')}
 <hr>${it("logout","로그아웃",'data-act="logout"')}</div>`;}
 function tempBar(){const c=curChat();const inTemp=c&&c.temp&&(route()==="chat"||route()==="code-chat");const n=S.chats.filter(x=>x.temp).length;const ttl=["창을 닫으면","1시간 뒤","24시간 뒤"][S.ttl||0];
 let left="";if(inTemp&&S.ttl){const ms=c.created+(S.ttl===1?36e5:864e5)-Date.now();left=` · 남은 시간 ${Math.max(0,Math.floor(ms/6e4))}분`;}
@@ -1005,23 +1138,25 @@ if(r==="kid"){S.kidBlock=true;go("join",true);return;}
 if(r==="notfound"){$("#app").innerHTML=vErr("notfound");document.title="LAGO · 404";return;}
 if(!S.user&&!PUBLIC.includes(r)){if(PATHMODE&&!S.after)S.after=location.pathname;go("login",true);return;}
 if(S.user&&(r==="login"||r==="join")){go("home",true);return;}
-if(S.goccia&&["prefs","plans","guardian","agent-new","usage","tasks","services","tool-translate","tool-spell","tool-extract","tool-summary","tools","tool-new","tool-my","tool-pub"].includes(r)){toast("아이 계정에서는 열 수 없는 화면이에요");go("home",true);return;}
+if(S.goccia&&["prefs","plans","guardian","agent-new","usage","tasks","services","tool-translate","tool-spell","tool-extract","tool-summary","tools","tool-new","tool-my","tool-pub","consult"].includes(r)){toast("아이 계정에서는 열 수 없는 화면이에요");go("home",true);return;}
 /* LAGO Code는 없앴어요: 코드 화면 주소로 오면 대화로 보내요. 예전 코드 대화는 일반 대화로 열려요 */
 if(r==="code"||r==="code-folder"){S.term=false;S.area="talk";go("home",true);return;}
 if(r==="code-chat"){S.term=false;S.area="talk";go("chat",true);return;}
 if(false)S.area="code";else if(["home","chat","projects","project","agents","agent","agent-new"].includes(r))S.area="talk";
-const v={dev:vDev,"dev-list":vDevList,"html-pub":vHtmlPub,shared:vShared,tools:vTools,"tool-new":vToolNew,"tool-my":vToolMy,"tool-pub":vToolPub,"share-view":vShareView,"tool-translate":vTool,"tool-spell":vTool,"tool-extract":vTool,"tool-summary":vTool,services:vServices,tasks:vTasks,usage:vUsage,admin:vAdmin,"admin-user":vAdminUser,agents:vAgents,"agent-new":vAgentNew,agent:vAgent,login:vLogin,join:vJoin,verify:vVerify,kid:vKid,home:vHome,chat:vChat,"code-chat":vChat,projects:vProjects,project:vProject,code:vCode,"code-folder":vFolder,plans:vPlans,prefs:vPrefs,apps:vApps,terms:vTerms,guardian:vGuardian}[r];
+const v={dev:vDev,"dev-list":vDevList,"html-pub":vHtmlPub,shared:vShared,tools:vTools,"tool-new":vToolNew,"tool-my":vToolMy,"tool-pub":vToolPub,"share-view":vShareView,"tool-translate":vTool,"tool-spell":vTool,"tool-extract":vTool,"tool-summary":vTool,services:vServices,tasks:vTasks,usage:vUsage,admin:vAdmin,"admin-user":vAdminUser,support:vSupport,consult:vConsult,model:vModel,agents:vAgents,"agent-new":vAgentNew,agent:vAgent,login:vLogin,join:vJoin,verify:vVerify,kid:vKid,home:vHome,chat:vChat,"code-chat":vChat,projects:vProjects,project:vProject,code:vCode,"code-folder":vFolder,plans:vPlans,prefs:vPrefs,apps:vApps,terms:vTerms,guardian:vGuardian}[r];
 let html=v();if(!html)return;const rk=location.pathname+location.hash,oldSc=document.querySelector(".main > .scroll"),keepTop=oldSc&&S.rk===rk?oldSc.scrollTop:0,qv=S.rk===rk&&$("#q")?$("#q").value:"";if(S.kidBlock)html+=kidBlockModal();if(S.share&&S.user)html+=shareModal();S.rk=rk;const hs=[...document.querySelectorAll(".pnav,.tabs,.terms>nav")].map(e=>e.scrollLeft);$("#app").innerHTML=html;document.querySelectorAll(".pnav,.tabs,.terms>nav").forEach((e,i)=>{if(hs[i])e.scrollLeft=hs[i];const on=e.querySelector(".on,[aria-selected=true]");if(on&&e.scrollWidth>e.clientWidth){const l=on.getBoundingClientRect().left-e.getBoundingClientRect().left+e.scrollLeft,r=l+on.offsetWidth;if(l<e.scrollLeft+8)e.scrollLeft=Math.max(0,l-16);else if(r>e.scrollLeft+e.clientWidth-8)e.scrollLeft=r-e.clientWidth+16;}});if(V.on)vMount();fitPop();requestAnimationFrame(fitPop);if(keepTop){const ns=document.querySelector(".main > .scroll");if(ns&&!$("#sc"))ns.scrollTop=keepTop;}
 const sc=$("#sc");if(sc)sc.scrollTop=sc.scrollHeight;
 if($("#bc"))startBrand();
 const q=$("#q");if(q){if(qv){q.value=qv;q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";}q.addEventListener("input",()=>{q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight)+"px";});q.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&(S.set.sendkey==="ctrl"?(e.ctrlKey||e.metaKey):!e.shiftKey)){e.preventDefault();composerSend(q.value);}});}
-armScroll();document.title=r==="login"?"LAGO 로그인":(PATHMODE?"LAGO":"LAGO 앱 미리보기");
+armScroll();document.title=r==="login"?"LAGO 로그인":r==="support"?"LAGO 서포트":r==="consult"?"LAGO 상담":r==="model"?"LAGO · "+((MODEL_REL.find(m=>m.id===S.mdId)||{}).name||"모델"):(PATHMODE?"LAGO":"LAGO 앱 미리보기");
 if(r==="agent-new")["an","ad","ai","as0","as1","as2"].forEach(id=>{const el=$("#"+id);el&&el.addEventListener("input",()=>{readDraft();$("#agPrev").innerHTML=agentPreview(S.draft);});});}
 
 /* ---------- events ---------- */
 document.addEventListener("click",async e=>{const t=e.target.closest("button,a,[data-act]");if(!t)return;const d=t.dataset;
 if(d.scroll){e.preventDefault();const el=document.getElementById(d.scroll);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return;}
 if(d.go){if(d.go==="dev-list")S.devL=null;go(d.go);return;}
+if(d.gp){goPath(d.gp);return;}
+if(d.askq){askSay(d.askq);return;}
 if(d.area){if(d.area==="code")return;S.area=d.area;go(d.area==="code"?"code":"home");return;}
 if(d.chat){S.cur=d.chat;S.area="talk";go("chat");return;}
 if(d.project){S.curProject=d.project;S.editIns=false;go("project");return;}
@@ -1165,6 +1300,8 @@ case"tempEndYes":S.tempAsk=false;S.temp=false;S.chats=S.chats.filter(c=>!c.temp)
 case"tempSave":case"tempSaveEnd":{const c=curChat();if(c&&c.temp){c.temp=false;}if(d.act==="tempSaveEnd"){S.tempAsk=false;S.temp=false;S.chats=S.chats.filter(x=>!x.temp);}save();toast("일반 대화로 저장했어요. 최근 항목에 남아요.");render();break;}
 case"tempNew":S.cur=null;go(S.area==="code"?"code":"home");break;
 case"tempCopy":{const c=curChat();const txt=c?c.msgs.map(m=>(m.role==="user"?"나: "+m.text:"LAGO: "+(m.plain||""))).join("\n\n"):"";try{await navigator.clipboard.writeText(txt);toast("임시 대화를 복사했어요");}catch(err){toast("복사할 수 없어요");}break;}
+case"tryModel":S.mode=d.m;S.cur=null;go("home");break;
+case"csOpen":{const c=csState();c.open=c.open===d.id?null:d.id;paintCs();break;}
 case"errBack":if(history.length>1)history.back();else go("home");break;
 case"webTg":S.web=!S.web;try{localStorage.setItem("lago_web",S.web?"1":"");}catch(e){}t.classList.toggle("on",S.web);t.setAttribute("aria-pressed",String(S.web));toast(S.web?"웹 검색을 켰어요. 웹에서 찾아 출처와 함께 답해요":"웹 검색을 껐어요. 필요할 때만 알아서 찾아요");break;
 case"replyX":S.reply=null;render();break;
