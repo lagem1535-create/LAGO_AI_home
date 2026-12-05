@@ -1110,6 +1110,33 @@ html:not([data-nomo]) .offsvg .oa3{animation:offA3 4.2s ease-out infinite}
 @keyframes offA1{0%,14%{opacity:0;transform:scale(.3)}22%{opacity:1;transform:scale(1.12)}27%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
 @keyframes offA2{0%,19%{opacity:0;transform:scale(.3)}28%{opacity:1;transform:scale(1.1)}33%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
 @keyframes offA3{0%,24%{opacity:0;transform:scale(.3)}34%{opacity:1;transform:scale(1.09)}39%{transform:scale(1)}84%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+/* ==ERRPAGE== 404 · 403 */
+.errp{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;background:var(--bg);text-align:center}
+.errsvg{width:min(240px,64vw);height:auto;overflow:visible;flex:none}
+.errsvg path,.errsvg .e3a{fill:none;stroke:var(--sky);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.errsvg .e3a{stroke-width:9}
+.errsvg .e3b{fill:var(--blue)}
+.errsvg .e3k{fill:var(--bg)}
+.errsvg .e4s{fill:var(--sky);opacity:.25}
+.errsvg text{font:800 54px system-ui,sans-serif;fill:var(--blue)}
+.errx{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:440px}
+.errc{margin:0;font-size:calc(15px*var(--ui,1));font-weight:800;letter-spacing:.14em;color:var(--blue)}
+.errt{margin:0;font-size:calc(24px*var(--ui,1));font-weight:700;color:var(--ink);line-height:1.35;word-break:keep-all}
+.errd{margin:2px 0 0;font-size:calc(15px*var(--ui,1));line-height:1.6;color:var(--ink2);word-break:keep-all}
+.erre{margin:2px 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:calc(13px*var(--ui,1));letter-spacing:.04em;color:var(--mut2)}
+.erra{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.errsvg .e4p,.errsvg .e4s,.errsvg .e3l{transform-box:view-box}
+.errsvg .e4p{transform-origin:102px 140px}.errsvg .e4s{transform-origin:102px 141px}.errsvg .e3l{transform-origin:100px 128px}
+@media (prefers-reduced-motion:no-preference){
+html:not([data-nomo]) .errsvg .e4p{animation:errFloat 3.2s ease-in-out infinite}
+html:not([data-nomo]) .errsvg .e4s{animation:errShadow 3.2s ease-in-out infinite}
+html:not([data-nomo]) .errsvg .e3l{animation:errRattle 3.6s ease-in-out infinite}
+}
+@keyframes errFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes errShadow{0%,100%{transform:scaleX(1);opacity:.25}50%{transform:scaleX(.82);opacity:.14}}
+@keyframes errRattle{0%,58%,100%{transform:rotate(0)}62%{transform:rotate(-6deg)}67%{transform:rotate(6deg)}72%{transform:rotate(-4deg)}77%{transform:rotate(3deg)}82%{transform:rotate(0)}}
+/* 데스크톱: 그림은 왼쪽, 글은 오른쪽 */
+@media (min-width:900px){.errp{flex-direction:row;justify-content:center;gap:40px}.errsvg{width:260px}.errx{align-items:flex-start;text-align:left}.errt{font-size:calc(30px*var(--ui,1))}.erra{justify-content:flex-start}}
 /* ==DARK-GEN-START== */
 
 :root[data-lago=dark]{color-scheme:dark;--bg:#14161C;--card:#1D2028;--side:#181B21;--line:#2E3441;--ink:#E7EAF3;--ink2:#C5CBDA;--mut:#9CA5BA;--mut2:#8A93A9;--mut3:#7B849A;--blue:#8FAAF5;--sky:#7FA2FF;--mist:#212A45;--sel:#283766;--gbg:#14201A;--gt:#1B2E24;--gline:#27402F;--gside:#17241D;--kt:#16293B;--warnbg:#33231B;--g:#4CC585;--gd:#BDE8D0;--kd:#8CC6F2;--err:#F07468;--warn:#E08A62}

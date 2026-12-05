@@ -104,10 +104,10 @@ const PATHMODE=(()=>{const m=document.querySelector('meta[name="lago-router"]');
 /* 주소: 서버에서는 /chat, /chat/<대화번호>, /admin/user 처럼 실제 경로를 써요. 미리보기(한 파일)에서는 #chat 처럼 #을 써요. */
 function urlFor(r){if(!PATHMODE)return"#"+r;if(r==="home")return"/";if((r==="chat"||r==="code-chat")&&S.cur)return"/"+r+"/"+encodeURIComponent(S.cur);if(r==="admin-user")return"/admin/user";if(r==="tool-my"&&S.curTool)return"/tool-my/"+encodeURIComponent(S.curTool);return"/"+r;}
 function route(){
-if(!PATHMODE){const h=location.hash.slice(1);return ROUTES.includes(h)?h:(S.user?"home":"login");}
+if(!PATHMODE){const h=location.hash.slice(1);return ROUTES.includes(h)?h:(h?"notfound":(S.user?"home":"login"));}
 const seg=location.pathname.replace(/\/+$/,"").split("/").slice(1).map(decodeURIComponent);
 let r=seg[0]||"home";if(r==="admin"&&seg[1]==="user")r="admin-user";if(r==="s"){S.svId=seg[1]||"";r="share-view";}else if(r==="t"){S.tpId=seg[1]||"";r="tool-pub";}else if(r==="h"){S.hpId=seg[1]||"";r="html-pub";}else if(r==="tool-my"&&seg[1])S.curTool=seg[1];
-if(!ROUTES.includes(r))return S.user?"home":"login";
+if(!ROUTES.includes(r))return"notfound";
 if((r==="chat"||r==="code-chat")&&seg[1])S.cur=seg[1];
 return r;}
 function go(r,replace){if(!PATHMODE){if(location.hash==="#"+r)render();else location.hash=r;return;}
@@ -134,6 +134,11 @@ const G=en?[[`What can I help with, ${n}?`,"Ask anything. I’ll read up and ans
 const pool=[...(en?E:K)[T],...(en?E:K)[T],...G];return pool[GSEED%pool.length];}
 /* ---------- 인터넷 연결 없음: 작은 돌이 떨어져 물결(=와이파이)이 퍼져요 ---------- */
 function vOffline(){return `<main class="offl" role="alert" aria-live="polite"><svg class="offsvg" viewBox="0 0 200 150" aria-hidden="true"><path class="oa1" d="M 83.03 91.03 A 24 24 0 0 1 116.97 91.03"/><path class="oa2" d="M 68.89 76.89 A 44 44 0 0 1 131.11 76.89"/><path class="oa3" d="M 54.75 62.75 A 64 64 0 0 1 145.25 62.75"/><circle class="ost" cx="100" cy="108" r="7"/></svg><div class="offx"><p class="offt">인터넷에 연결되지 않은 것 같습니다</p><p class="offe">ERR_INTERNET_DISCONNECTED</p></div></main>`;}
+/* ---------- 오류 화면: 404(없는 페이지) · 403(권한 없음) ---------- */
+function vErr(k){const nf=k==="notfound";
+const ic=nf?`<ellipse class="e4s" cx="102" cy="141" rx="34" ry="4.5"/><g class="e4p"><path d="M62 14h56l30 30v88a6 6 0 0 1-6 6H62a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z"/><path d="M118 14v24a6 6 0 0 0 6 6h24"/><text x="102" y="108" text-anchor="middle">?</text></g>`
+:`<g class="e3l"><path class="e3a" d="M78 68V54a22 22 0 0 1 44 0v14"/><rect class="e3b" x="64" y="66" width="72" height="62" rx="13"/><circle class="e3k" cx="100" cy="93" r="7"/><rect class="e3k" x="97" y="96" width="6" height="14" rx="3"/></g>`;
+return `<main class="errp" role="main"><svg class="errsvg" viewBox="0 0 200 150" aria-hidden="true">${ic}</svg><div class="errx"><p class="errc">${nf?"404":"403"}</p><h1 class="errt">${nf?"찾을 수 없는 페이지예요":"이 페이지를 볼 권한이 없어요"}</h1><p class="errd">${nf?"주소가 잘못 입력됐거나, 옮겨졌거나, 없어진 페이지일 수 있어요.":"이 화면은 관리자 권한이 필요해요. 권한이 있는 계정으로 로그인했는지 확인해 주세요."}</p><p class="erre">${nf?"ERR_PAGE_NOT_FOUND":"ERR_NO_PERMISSION"}</p><div class="erra"><button class="btn pri" data-go="home">${S.user?"홈으로":"로그인으로"}</button><button class="btn" data-act="errBack">이전으로</button></div></div></main>`;}
 function vLogin(){return `<main class="auth">${brandPanel()}<section class="formside"><form class="form" id="loginForm" novalidate>
 <h2>LAGO에 오신 걸 환영해요</h2><p class="muted" style="margin:0 0 6px">로그인하고 대화를 이어가세요</p>
 <button type="button" class="btn" data-act="google">${googleG()} Google로 계속하기</button>
@@ -993,9 +998,11 @@ document.addEventListener("pointerup",()=>setTimeout(ptrEnd,0),true);
 document.addEventListener("pointercancel",ptrEnd,true);
 function render(){if(ptrDown){ptrPend=true;return;}ptrPend=false;const r=route();
 if(S.off&&(S.offForce||(!S.user&&["login","join","verify","kid"].includes(r)))){$("#app").innerHTML=vOffline();return;}
+if(S.errForce){$("#app").innerHTML=vErr(S.errForce);return;}
 if(S.booting&&!S.user){$("#app").innerHTML=`<div class="splash" role="status" aria-label="불러오는 중">${WM(30)}</div>`;return;}
 if(S.banned&&S.user){$("#app").innerHTML=vBanned();return;}
 if(r==="kid"){S.kidBlock=true;go("join",true);return;}
+if(r==="notfound"){$("#app").innerHTML=vErr("notfound");document.title="LAGO · 404";return;}
 if(!S.user&&!PUBLIC.includes(r)){if(PATHMODE&&!S.after)S.after=location.pathname;go("login",true);return;}
 if(S.user&&(r==="login"||r==="join")){go("home",true);return;}
 if(S.goccia&&["prefs","plans","guardian","agent-new","usage","tasks","services","tool-translate","tool-spell","tool-extract","tool-summary","tools","tool-new","tool-my","tool-pub"].includes(r)){toast("아이 계정에서는 열 수 없는 화면이에요");go("home",true);return;}
@@ -1158,6 +1165,7 @@ case"tempEndYes":S.tempAsk=false;S.temp=false;S.chats=S.chats.filter(c=>!c.temp)
 case"tempSave":case"tempSaveEnd":{const c=curChat();if(c&&c.temp){c.temp=false;}if(d.act==="tempSaveEnd"){S.tempAsk=false;S.temp=false;S.chats=S.chats.filter(x=>!x.temp);}save();toast("일반 대화로 저장했어요. 최근 항목에 남아요.");render();break;}
 case"tempNew":S.cur=null;go(S.area==="code"?"code":"home");break;
 case"tempCopy":{const c=curChat();const txt=c?c.msgs.map(m=>(m.role==="user"?"나: "+m.text:"LAGO: "+(m.plain||""))).join("\n\n"):"";try{await navigator.clipboard.writeText(txt);toast("임시 대화를 복사했어요");}catch(err){toast("복사할 수 없어요");}break;}
+case"errBack":if(history.length>1)history.back();else go("home");break;
 case"webTg":S.web=!S.web;try{localStorage.setItem("lago_web",S.web?"1":"");}catch(e){}t.classList.toggle("on",S.web);t.setAttribute("aria-pressed",String(S.web));toast(S.web?"웹 검색을 켰어요. 웹에서 찾아 출처와 함께 답해요":"웹 검색을 껐어요. 필요할 때만 알아서 찾아요");break;
 case"replyX":S.reply=null;render();break;
 case"kidBlockOk":{S.kidBlock=false;document.querySelectorAll(".agegate").forEach(x=>x.remove());const y=$("#jy");if(y)y.focus();break;}
@@ -1552,7 +1560,7 @@ setInterval(()=>{meCheck();secPing();},300000);document.addEventListener("visibi
 function vBanned(){const b=S.banned||{};let left="";if(b.until){const m=Math.max(1,Math.ceil((b.until-Date.now())/60000));left=m>=60?Math.floor(m/60)+"시간 "+(m%60)+"분":m+"분";}
 return `<main style="min-height:100dvh;display:grid;place-items:center;padding:24px;background:#F6F8FC"><section class="card" style="max-width:440px;width:100%;text-align:center;display:grid;gap:12px;padding:28px">${WM(22)}<h1 style="font-size:calc(20px*var(--ui,1));margin:6px 0 0">이용이 정지된 계정이에요</h1><p class="muted" style="margin:0">${b.until?left+" 뒤에 다시 쓸 수 있어요.":"이 계정은 지금 쓸 수 없어요."}${b.reason?`<br>사유: ${esc(b.reason)}`:""}</p><p class="muted" style="font-size:calc(12.5px*var(--ui,1));margin:0">잘못 정지됐다고 생각하면 관리자에게 문의해 주세요.</p><button class="btn" data-act="logout">로그아웃</button></section></main>`;}
 /* admin.js(별도 파일)가 쓰는 것들을 바깥으로 내보내요 */
-Object.assign(window,{S,shell,topbar,esc,toast,go,route,WM});window.render=()=>render();
+Object.assign(window,{S,shell,topbar,esc,toast,go,route,WM,vErr});window.render=()=>render();
 if(DESK&&DESK.current)DESK.current().then(async r=>{if(r&&r.name){WF.name=r.name;WF.path=r.path;try{WF.files=await DESK.list();wfSort();}catch(e){}render();}}).catch(()=>{});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.pwa=e;if(route()==="apps")render();});
 loadUser();S.booting=!S.user&&/^https?:$/.test(location.protocol)&&!!store.get("lago_fbhint",0);render();loadUpd();loadApi().finally(()=>{if(!(S.api&&S.api.firebase&&S.api.firebase.apiKey))bootDone();});setTimeout(bootDone,8000);
